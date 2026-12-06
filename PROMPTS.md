@@ -35,3 +35,9 @@
 - **What the AI produced:** Implemented apply_schema() with pg_advisory_xact_lock in app/db.py, called it in FastAPI lifespan after init_pool(), added startup ordering unit test, and verified test_end_to_end_live_flow against Neon PostgreSQL.
 - **What was wrong with it:** Running live integration tests inside an offline sandbox fails with DNS/network errors if not skipped cleanly when offline, and unclosed HTTP error responses can trigger Python 3.14 ResourceWarnings.
 - **What I did instead:** Verified live end-to-end execution against real PostgreSQL, added fail-fast startup handling and explicit HTTPError cleanup, and confirmed all unit and live integration checks pass.
+
+## Entry 6 - 2026-12-06 | Commit: <SHA6>
+- **What I asked:** Separated Sign In and Sign Up into distinct views (/login and /signup) instead of side-by-side and polished the VaultGuard dashboard UI while preserving all backend APIs and security checks.
+- **What the AI produced:** Added GET /login and GET /signup routes in app/main.py serving index.html, split #loginCard and #signupCard with pushState/popstate routing and confirm-password validation, upgraded the dashboard with overview stats and a slide-over audit drawer, and updated unit tests (9/9 passing).
+- **What was wrong with it:** Direct /login and /signup navigation would 404 without explicit SPA routes, and mismatched passwords should be caught client-side before calling the signup endpoint.
+- **What I did instead:** Verified SPA routing and confirm-password checks in the updated frontend and unit test suite, then committed and pushed the changes.
