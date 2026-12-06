@@ -55,6 +55,8 @@ _INDEX_HTML_PATH = Path(__file__).resolve().parent / "static" / "index.html"
 
 
 @app.get("/", include_in_schema=False)
+@app.get("/login", include_in_schema=False)
+@app.get("/signup", include_in_schema=False)
 async def serve_index() -> FileResponse:
     """Serve the VaultGuard web interface (uploaded files are never stored in static/)."""
     return FileResponse(_INDEX_HTML_PATH, media_type="text/html")

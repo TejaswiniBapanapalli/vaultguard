@@ -516,10 +516,30 @@ class TestDocumentsAndAccessControl(unittest.IsolatedAsyncioTestCase):
             await resolve_document_access(self.conn, uuid4(), self.owner)
         self.assertEqual(missing_doc.exception.status_code, 404)
 
-    async def test_root_serves_index_without_breaking_api(self) -> None:
+    async def test_root_and_auth_pages_serve_index_without_breaking_api(self) -> None:
         resp = await app.main.serve_index()
         self.assertEqual(resp.media_type, "text/html")
         self.assertTrue(str(resp.path).endswith("index.html"))
+
+        spa_paths = {
+            getattr(route, "path", None)
+            for route in app.main.app.routes
+            if getattr(route, "endpoint", None) is app.main.serve_index
+        }
+        self.assertEqual(spa_paths, {"/", "/login", "/signup"})
+
+        html = app.main._INDEX_HTML_PATH.read_text(encoding="utf-8")
+        for marker in (
+            'id="loginCard"',
+            'id="signupCard"',
+            'id="signupConfirmPassword"',
+            'id="goToSignupBtn"',
+            'id="goToLoginBtn"',
+            "Don't have an account?",
+            "Already have an account?",
+        ):
+            self.assertIn(marker, html)
+
         api_paths = set(app.main.app.openapi()["paths"].keys())
         self.assertIn("/api/auth/login", api_paths)
         self.assertIn("/api/documents/upload", api_paths)

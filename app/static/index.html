@@ -6,35 +6,50 @@
   <title>VaultGuard — Secure Document Vault</title>
   <style>
     :root {
-      --bg: #0b1120;
+      --bg: #070b14;
+      --bg-elevated: #0f172a;
       --surface: #111827;
       --surface-2: #1e293b;
-      --border: #334155;
-      --text: #f1f5f9;
+      --surface-3: #273549;
+      --border: #2b394f;
+      --border-strong: #3b4d68;
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
       --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.14);
       --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
       --danger: #ef4444;
-      --radius: 10px;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 10px 30px -10px rgba(2, 6, 23, 0.65), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+      --shadow-modal: 0 24px 60px -12px rgba(2, 6, 23, 0.85);
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, #090e1a 0%, #0f172a 100%);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(14, 165, 233, 0.14), transparent 60%),
+        radial-gradient(760px 360px at 85% 0%, rgba(56, 189, 248, 0.08), transparent 60%),
+        linear-gradient(180deg, #070b14 0%, #0b1120 100%);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 20px 16px 48px;
+      padding: 22px 18px 56px;
     }
 
     header {
@@ -42,10 +57,10 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
     .brand {
@@ -55,25 +70,26 @@
     }
 
     .brand-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
       display: grid;
       place-items: center;
-      font-weight: 800;
-      color: #082f49;
-      font-size: 1rem;
+      color: #06253a;
+      box-shadow: 0 8px 20px -6px rgba(56, 189, 248, 0.5);
+      flex-shrink: 0;
     }
 
     .brand h1 {
       margin: 0;
       font-size: 1.25rem;
-      letter-spacing: -0.01em;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
 
     .brand p {
-      margin: 0;
+      margin: 1px 0 0;
       font-size: 0.82rem;
       color: var(--muted);
     }
@@ -89,66 +105,185 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 600;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--text);
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
     }
 
     .pill-view {
       color: #7dd3fc;
-      border-color: #0369a1;
-      background: rgba(14, 165, 233, 0.12);
+      border-color: rgba(56, 189, 248, 0.4);
+      background: var(--accent-soft);
     }
 
     .pill-download {
       color: #86efac;
-      border-color: #15803d;
-      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.4);
+      background: var(--success-soft);
     }
 
     .pill-role {
       color: #fcd34d;
-      border-color: #b45309;
-      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.4);
+      background: var(--warning-soft);
+    }
+
+    .pill-action {
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+    }
+
+    .pill-danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+      background: var(--danger-soft);
     }
 
     .card {
-      background: var(--surface);
+      background: rgba(17, 24, 39, 0.88);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 18px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
     }
 
-    .card h2, .card h3 {
-      margin-top: 0;
-      margin-bottom: 12px;
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
-    .auth-grid {
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      margin: 2px 0 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* Centered Single-Card Auth Views */
+    .auth-shell {
+      max-width: 440px;
+      margin: 34px auto 12px;
+    }
+
+    .auth-card {
+      padding: 28px 26px 24px;
+    }
+
+    .auth-card-head {
+      margin-bottom: 20px;
+    }
+
+    .auth-card-head h2 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-card-head p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .auth-submit {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    .auth-switch {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: inherit;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .link-btn:hover {
+      color: #7dd3fc;
+      text-decoration: underline;
+    }
+
+    /* Dashboard Summary Strip */
+    .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: rgba(17, 24, 39, 0.78);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
 
     .doc-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
       gap: 16px;
     }
 
     .doc-card {
-      background: rgba(30, 41, 59, 0.55);
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.65) 0%, rgba(15, 23, 42, 0.72) 100%);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 13px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .doc-card:hover {
+      border-color: var(--border-strong);
     }
 
     .doc-header {
@@ -159,8 +294,9 @@
     }
 
     .doc-title {
-      margin: 0;
+      margin: 0 0 3px;
       font-size: 1.02rem;
+      font-weight: 650;
       word-break: break-word;
     }
 
@@ -173,8 +309,9 @@
     label {
       display: block;
       font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 4px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
     }
 
     input[type="text"],
@@ -183,21 +320,29 @@
     input[type="file"],
     select {
       width: 100%;
-      padding: 9px 11px;
-      border-radius: 7px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border);
-      background: #0f172a;
+      background: var(--bg-elevated);
       color: var(--text);
       font-size: 0.9rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
     }
 
     .form-row {
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .inline-form {
       display: grid;
-      grid-template-columns: 1fr 120px auto;
+      grid-template-columns: 1fr 116px auto;
       gap: 8px;
       align-items: center;
     }
@@ -209,20 +354,23 @@
       align-items: end;
     }
 
-    @media (max-width: 720px) {
-      .upload-form, .inline-form {
+    @media (max-width: 740px) {
+      .upload-form, .inline-form, .doc-grid {
         grid-template-columns: 1fr;
+      }
+      .auth-shell {
+        margin-top: 16px;
       }
     }
 
     button {
       cursor: pointer;
       border: 1px solid transparent;
-      border-radius: 7px;
-      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
       font-size: 0.86rem;
       font-weight: 600;
-      transition: background 0.15s ease, opacity 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
 
     button:disabled {
@@ -231,27 +379,34 @@
     }
 
     .btn-primary {
-      background: var(--accent);
-      color: #082f49;
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+      color: #06253a;
     }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%);
+    }
 
     .btn-secondary {
       background: var(--surface-2);
       color: var(--text);
       border-color: var(--border);
     }
-    .btn-secondary:hover:not(:disabled) { background: #273549; }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
 
     .btn-danger {
-      background: rgba(239, 68, 68, 0.16);
+      background: var(--danger-soft);
       color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.45);
+      border-color: rgba(239, 68, 68, 0.4);
     }
-    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.28); }
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.26);
+    }
 
     .btn-sm {
-      padding: 5px 9px;
+      padding: 6px 10px;
       font-size: 0.78rem;
     }
 
@@ -262,8 +417,8 @@
     }
 
     .banner {
-      padding: 10px 14px;
-      border-radius: 8px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
       margin-bottom: 16px;
       font-size: 0.88rem;
       border: 1px solid transparent;
@@ -272,24 +427,24 @@
 
     .banner.show { display: block; }
     .banner.info {
-      background: rgba(56, 189, 248, 0.12);
+      background: var(--accent-soft);
       border-color: rgba(56, 189, 248, 0.4);
       color: #bae6fd;
     }
     .banner.success {
-      background: rgba(34, 197, 94, 0.12);
+      background: var(--success-soft);
       border-color: rgba(34, 197, 94, 0.4);
       color: #bbf7d0;
     }
     .banner.error {
-      background: rgba(239, 68, 68, 0.12);
+      background: var(--danger-soft);
       border-color: rgba(239, 68, 68, 0.45);
       color: #fecaca;
     }
 
     .shares-box {
       border-top: 1px solid var(--border);
-      padding-top: 10px;
+      padding-top: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -300,9 +455,9 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 6px 8px;
-      border-radius: 6px;
-      background: #0f172a;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.85);
       border: 1px solid #263244;
       font-size: 0.82rem;
     }
@@ -323,11 +478,12 @@
 
     .hidden { display: none !important; }
 
-    /* Modal */
+    /* Centered Preview Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -338,11 +494,36 @@
     .modal-backdrop.open { display: flex; }
 
     .modal {
-      width: min(860px, 100%);
+      width: min(880px, 100%);
       max-height: 88vh;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius);
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Slide-over Drawer for Audit Trail Viewer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: flex-end;
+      z-index: 55;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: min(760px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-modal);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -352,19 +533,23 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 18px;
+      gap: 12px;
+      padding: 16px 20px;
       border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.75);
     }
 
     .modal-head h3 {
       margin: 0;
-      font-size: 1rem;
+      font-size: 1.02rem;
+      font-weight: 650;
       word-break: break-word;
     }
 
     .modal-body {
-      padding: 16px 18px;
+      padding: 18px 20px;
       overflow: auto;
+      flex: 1;
     }
 
     .preview-text {
@@ -375,8 +560,8 @@
       font-size: 0.84rem;
       background: #090e1a;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
+      border-radius: var(--radius-sm);
+      padding: 14px;
     }
 
     .preview-image {
@@ -384,14 +569,14 @@
       max-height: 68vh;
       display: block;
       margin: 0 auto;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
     }
 
     .preview-frame {
       width: 100%;
       height: 66vh;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       background: #fff;
     }
 
@@ -403,15 +588,19 @@
 
     .audit-table th, .audit-table td {
       text-align: left;
-      padding: 8px 10px;
+      padding: 10px 10px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
       word-break: break-word;
     }
 
     .audit-table th {
+      position: sticky;
+      top: 0;
+      background: var(--surface);
       color: var(--muted);
       font-weight: 600;
+      z-index: 1;
     }
 
     .mono {
@@ -424,7 +613,13 @@
   <div class="container">
     <header>
       <div class="brand">
-        <div class="brand-mark">VG</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <rect x="9" y="11" width="6" height="5" rx="1"></rect>
+            <path d="M10 11V9a2 2 0 1 1 4 0v2"></path>
+          </svg>
+        </div>
         <div>
           <h1>VaultGuard</h1>
           <p>Server-enforced document vault &amp; tamper-evident audit trail</p>
@@ -439,66 +634,114 @@
       </div>
     </header>
 
-    <div id="statusBanner" class="banner" role="status" aria-live="polite"></div>
     <div id="auditVerifyBanner" class="banner" role="status" aria-live="polite"></div>
 
-    <!-- Unauthenticated Auth Section -->
-    <section id="authSection" class="auth-grid">
-      <div class="card">
-        <h2>Sign In</h2>
+    <!-- Separate Centered Single-Card Auth Views (/login and /signup) -->
+    <section id="authSection" class="auth-shell hidden">
+      <div id="authStatusBanner" class="banner" role="status" aria-live="polite"></div>
+
+      <!-- Sign In View -->
+      <div id="loginCard" class="card auth-card">
+        <div class="auth-card-head">
+          <h2>Sign In</h2>
+          <p>Access your encrypted-in-transit private documents and share permissions.</p>
+        </div>
         <form id="loginForm">
           <div class="form-row">
-            <label for="loginEmail">Email</label>
+            <label for="loginEmail">Email Address</label>
             <input id="loginEmail" type="email" required autocomplete="email" placeholder="you@company.com" />
           </div>
           <div class="form-row">
             <label for="loginPassword">Password</label>
             <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password" />
           </div>
-          <button type="submit" class="btn-primary">Sign In</button>
+          <button id="loginSubmitBtn" type="submit" class="btn-primary auth-submit">Sign In</button>
         </form>
+        <div class="auth-switch">
+          <span>Don't have an account?</span>
+          <button id="goToSignupBtn" type="button" class="link-btn">Create one</button>
+        </div>
       </div>
 
-      <div class="card">
-        <h2>Create Account</h2>
+      <!-- Create Account View -->
+      <div id="signupCard" class="card auth-card hidden">
+        <div class="auth-card-head">
+          <h2>Create Account</h2>
+          <p>Register a new VaultGuard workspace account.</p>
+        </div>
         <form id="signupForm">
           <div class="form-row">
-            <label for="signupEmail">Email</label>
+            <label for="signupEmail">Email Address</label>
             <input id="signupEmail" type="email" required autocomplete="email" placeholder="colleague@company.com" />
           </div>
           <div class="form-row">
             <label for="signupPassword">Password (min 8 characters)</label>
             <input id="signupPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters" />
           </div>
-          <button type="submit" class="btn-primary">Sign Up</button>
+          <div class="form-row">
+            <label for="signupConfirmPassword">Confirm Password</label>
+            <input id="signupConfirmPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Re-enter your password" />
+          </div>
+          <button id="signupSubmitBtn" type="submit" class="btn-primary auth-submit">Create Account</button>
         </form>
+        <div class="auth-switch">
+          <span>Already have an account?</span>
+          <button id="goToLoginBtn" type="button" class="link-btn">Sign in</button>
+        </div>
       </div>
     </section>
 
     <!-- Authenticated Vault Workspace -->
     <main id="vaultSection" class="hidden">
+      <div id="statusBanner" class="banner" role="status" aria-live="polite"></div>
+
+      <section class="stats-grid" aria-label="Vault overview">
+        <div class="stat-card">
+          <div class="stat-label">My Documents</div>
+          <div id="statOwnedCount" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Shared With Me</div>
+          <div id="statSharedCount" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Outgoing Shares</div>
+          <div id="statOutgoingShares" class="stat-value">0</div>
+        </div>
+      </section>
+
       <section class="card">
-        <h2>Upload Document</h2>
+        <div class="section-head">
+          <h2>Upload Document</h2>
+          <span class="pill">Max 5 MiB • Private by default</span>
+        </div>
+        <p class="section-subtitle">Uploaded bytes are stored in PostgreSQL <code>BYTEA</code> and never exposed on a public folder.</p>
         <form id="uploadForm" class="upload-form">
           <div>
             <label for="docTitle">Document Title</label>
             <input id="docTitle" type="text" required maxlength="255" placeholder="Q4 Security Review" />
           </div>
           <div>
-            <label for="docFile">File (max 5 MiB, stored privately in PostgreSQL)</label>
+            <label for="docFile">Select File</label>
             <input id="docFile" type="file" required />
           </div>
-          <button type="submit" class="btn-primary">Upload</button>
+          <button id="uploadSubmitBtn" type="submit" class="btn-primary">Upload</button>
         </form>
       </section>
 
       <section class="card">
-        <h2>My Documents</h2>
+        <div class="section-head">
+          <h2>My Documents</h2>
+          <span id="ownedCountPill" class="pill">0 files</span>
+        </div>
         <div id="ownedDocsList" class="doc-grid"></div>
       </section>
 
       <section class="card">
-        <h2>Shared With Me</h2>
+        <div class="section-head">
+          <h2>Shared With Me</h2>
+          <span id="sharedCountPill" class="pill">0 files</span>
+        </div>
         <div id="sharedDocsList" class="doc-grid"></div>
       </section>
     </main>
@@ -515,9 +758,9 @@
     </div>
   </div>
 
-  <!-- Audit Trail Modal -->
-  <div id="auditModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auditModalTitle">
-    <div class="modal">
+  <!-- Audit Trail Drawer -->
+  <div id="auditModal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="auditModalTitle">
+    <div class="drawer">
       <div class="modal-head">
         <h3 id="auditModalTitle">Document Audit Trail</h3>
         <button id="closeAuditBtn" type="button" class="btn-secondary btn-sm">Close</button>
@@ -531,10 +774,16 @@
       const state = {
         user: null,
         activeBlobUrl: null,
+        authView: window.location.pathname === "/signup" ? "signup" : "login",
       };
 
       const el = {
         authSection: document.getElementById("authSection"),
+        loginCard: document.getElementById("loginCard"),
+        signupCard: document.getElementById("signupCard"),
+        goToSignupBtn: document.getElementById("goToSignupBtn"),
+        goToLoginBtn: document.getElementById("goToLoginBtn"),
+        authStatusBanner: document.getElementById("authStatusBanner"),
         vaultSection: document.getElementById("vaultSection"),
         userHeaderActions: document.getElementById("userHeaderActions"),
         currentUserEmail: document.getElementById("currentUserEmail"),
@@ -542,10 +791,18 @@
         statusBanner: document.getElementById("statusBanner"),
         auditVerifyBanner: document.getElementById("auditVerifyBanner"),
         loginForm: document.getElementById("loginForm"),
+        loginSubmitBtn: document.getElementById("loginSubmitBtn"),
         signupForm: document.getElementById("signupForm"),
+        signupSubmitBtn: document.getElementById("signupSubmitBtn"),
         uploadForm: document.getElementById("uploadForm"),
+        uploadSubmitBtn: document.getElementById("uploadSubmitBtn"),
         ownedDocsList: document.getElementById("ownedDocsList"),
         sharedDocsList: document.getElementById("sharedDocsList"),
+        statOwnedCount: document.getElementById("statOwnedCount"),
+        statSharedCount: document.getElementById("statSharedCount"),
+        statOutgoingShares: document.getElementById("statOutgoingShares"),
+        ownedCountPill: document.getElementById("ownedCountPill"),
+        sharedCountPill: document.getElementById("sharedCountPill"),
         verifyChainBtn: document.getElementById("verifyChainBtn"),
         logoutBtn: document.getElementById("logoutBtn"),
         previewModal: document.getElementById("previewModal"),
@@ -582,6 +839,31 @@
         }
       }
 
+      function applyAuthView(view) {
+        state.authView = view === "signup" ? "signup" : "login";
+        if (state.authView === "signup") {
+          el.loginCard.classList.add("hidden");
+          el.signupCard.classList.remove("hidden");
+          document.title = "Create Account — VaultGuard";
+        } else {
+          el.signupCard.classList.add("hidden");
+          el.loginCard.classList.remove("hidden");
+          document.title = "Sign In — VaultGuard";
+        }
+      }
+
+      function navigateAuthView(path, { replace = false, clearBanner = true } = {}) {
+        const normalized = path === "/signup" ? "/signup" : "/login";
+        if (window.location.pathname !== normalized) {
+          const method = replace ? "replaceState" : "pushState";
+          window.history[method]({ authView: normalized }, "", normalized);
+        }
+        if (clearBanner) {
+          hideBanner(el.authStatusBanner);
+        }
+        applyAuthView(normalized === "/signup" ? "signup" : "login");
+      }
+
       async function apiFetch(url, options = {}) {
         const resp = await fetch(url, {
           credentials: "same-origin",
@@ -603,7 +885,7 @@
         return data;
       }
 
-      function setAuthenticatedUser(user) {
+      function setAuthenticatedUser(user, { routeMode = "auto" } = {}) {
         state.user = user;
         if (user) {
           el.authSection.classList.add("hidden");
@@ -611,13 +893,25 @@
           el.userHeaderActions.classList.remove("hidden");
           el.currentUserEmail.textContent = user.email;
           el.currentUserRole.textContent = `role: ${user.role}`;
+          document.title = "VaultGuard — Secure Document Vault";
+          if (window.location.pathname === "/login" || window.location.pathname === "/signup") {
+            window.history.replaceState({ view: "vault" }, "", "/");
+          }
         } else {
-          el.authSection.classList.remove("hidden");
           el.vaultSection.classList.add("hidden");
           el.userHeaderActions.classList.add("hidden");
+          el.authSection.classList.remove("hidden");
           el.ownedDocsList.replaceChildren();
           el.sharedDocsList.replaceChildren();
+          hideBanner(el.statusBanner);
           hideBanner(el.auditVerifyBanner);
+
+          if (routeMode === "login") {
+            navigateAuthView("/login", { clearBanner: false });
+          } else {
+            const targetPath = window.location.pathname === "/signup" ? "/signup" : "/login";
+            applyAuthView(targetPath === "/signup" ? "signup" : "login");
+          }
         }
       }
 
@@ -638,12 +932,32 @@
         return span;
       }
 
+      function makeActionPill(action) {
+        const span = document.createElement("span");
+        let cls = "pill pill-action";
+        if (action === "upload" || action === "download") cls += " pill-download";
+        else if (action === "view" || action === "share") cls += " pill-view";
+        else if (action === "revoke" || action === "delete") cls += " pill-danger";
+        span.className = cls;
+        span.textContent = action;
+        return span;
+      }
+
+      function updateDashboardStats(owned, sharedDocs) {
+        const outgoingCount = owned.reduce((sum, d) => sum + (d.shares ? d.shares.length : 0), 0);
+        el.statOwnedCount.textContent = String(owned.length);
+        el.statSharedCount.textContent = String(sharedDocs.length);
+        el.statOutgoingShares.textContent = String(outgoingCount);
+        el.ownedCountPill.textContent = `${owned.length} ${owned.length === 1 ? "file" : "files"}`;
+        el.sharedCountPill.textContent = `${sharedDocs.length} ${sharedDocs.length === 1 ? "file" : "files"}`;
+      }
+
       function renderOwnedDocuments(owned) {
         el.ownedDocsList.replaceChildren();
         if (!owned.length) {
           const empty = document.createElement("p");
           empty.className = "empty-state";
-          empty.textContent = "No uploaded documents yet.";
+          empty.textContent = "No uploaded documents yet. Upload a file above to get started.";
           el.ownedDocsList.appendChild(empty);
           return;
         }
@@ -667,6 +981,12 @@
           titleWrap.appendChild(h3);
           titleWrap.appendChild(meta);
           header.appendChild(titleWrap);
+
+          const shareCountBadge = document.createElement("span");
+          shareCountBadge.className = "pill";
+          shareCountBadge.textContent = doc.shares.length ? `${doc.shares.length} shared` : "Private";
+          header.appendChild(shareCountBadge);
+
           card.appendChild(header);
 
           const actions = document.createElement("div");
@@ -763,7 +1083,7 @@
           } else {
             const noShares = document.createElement("div");
             noShares.className = "doc-meta";
-            noShares.textContent = "Private — not shared with anyone.";
+            noShares.textContent = "Private — visible only to you.";
             sharesBox.appendChild(noShares);
           }
 
@@ -828,11 +1148,16 @@
       async function loadDocuments() {
         try {
           const data = await apiFetch("/api/documents");
-          renderOwnedDocuments(data.owned || []);
-          renderSharedDocuments(data.shared_with_me || []);
+          const owned = data.owned || [];
+          const shared = data.shared_with_me || [];
+          updateDashboardStats(owned, shared);
+          renderOwnedDocuments(owned);
+          renderSharedDocuments(shared);
         } catch (err) {
           if (err.status === 401) {
-            setAuthenticatedUser(null);
+            setAuthenticatedUser(null, { routeMode: "login" });
+            showBanner(el.authStatusBanner, err.message, "error");
+            return;
           }
           showBanner(el.statusBanner, err.message, "error");
         }
@@ -953,7 +1278,7 @@
         el.auditModalTitle.textContent = `Audit Trail: ${doc.title}`;
         const loading = document.createElement("p");
         loading.className = "empty-state";
-        loading.textContent = "Loading audit trail...";
+        loading.textContent = "Loading chronological audit trail...";
         el.auditModalBody.appendChild(loading);
         el.auditModal.classList.add("open");
 
@@ -984,20 +1309,34 @@
           const tbody = document.createElement("tbody");
           for (const entry of entries) {
             const tr = document.createElement("tr");
-            const cells = [
-              String(entry.id),
-              formatDate(entry.created_at),
-              entry.action,
-              entry.actor_email,
-              JSON.stringify(entry.details || {}),
-              entry.entry_hash.slice(0, 16) + "...",
-            ];
-            cells.forEach((val, idx) => {
-              const td = document.createElement("td");
-              if (idx >= 4) td.className = "mono";
-              td.textContent = val;
-              tr.appendChild(td);
-            });
+
+            const tdId = document.createElement("td");
+            tdId.textContent = String(entry.id);
+            tr.appendChild(tdId);
+
+            const tdTime = document.createElement("td");
+            tdTime.textContent = formatDate(entry.created_at);
+            tr.appendChild(tdTime);
+
+            const tdAction = document.createElement("td");
+            tdAction.appendChild(makeActionPill(entry.action));
+            tr.appendChild(tdAction);
+
+            const tdActor = document.createElement("td");
+            tdActor.textContent = entry.actor_email;
+            tr.appendChild(tdActor);
+
+            const tdDetails = document.createElement("td");
+            tdDetails.className = "mono";
+            tdDetails.textContent = JSON.stringify(entry.details || {});
+            tr.appendChild(tdDetails);
+
+            const tdHash = document.createElement("td");
+            tdHash.className = "mono";
+            tdHash.title = entry.entry_hash;
+            tdHash.textContent = entry.entry_hash.slice(0, 16) + "...";
+            tr.appendChild(tdHash);
+
             tbody.appendChild(tr);
           }
           table.appendChild(tbody);
@@ -1008,9 +1347,25 @@
         }
       }
 
+      el.goToSignupBtn.addEventListener("click", () => {
+        navigateAuthView("/signup");
+      });
+
+      el.goToLoginBtn.addEventListener("click", () => {
+        navigateAuthView("/login");
+      });
+
+      window.addEventListener("popstate", () => {
+        if (!state.user) {
+          applyAuthView(window.location.pathname === "/signup" ? "signup" : "login");
+          hideBanner(el.authStatusBanner);
+        }
+      });
+
       el.loginForm.addEventListener("submit", async (evt) => {
         evt.preventDefault();
-        hideBanner(el.statusBanner);
+        hideBanner(el.authStatusBanner);
+        el.loginSubmitBtn.disabled = true;
         try {
           const user = await apiFetch("/api/auth/login", {
             method: "POST",
@@ -1025,28 +1380,41 @@
           showBanner(el.statusBanner, `Signed in as ${user.email}.`, "success");
           await loadDocuments();
         } catch (err) {
-          showBanner(el.statusBanner, err.message, "error");
+          showBanner(el.authStatusBanner, err.message, "error");
+        } finally {
+          el.loginSubmitBtn.disabled = false;
         }
       });
 
       el.signupForm.addEventListener("submit", async (evt) => {
         evt.preventDefault();
-        hideBanner(el.statusBanner);
+        hideBanner(el.authStatusBanner);
+
+        const email = document.getElementById("signupEmail").value.trim();
+        const password = document.getElementById("signupPassword").value;
+        const confirmInput = document.getElementById("signupConfirmPassword");
+
+        if (password !== confirmInput.value) {
+          showBanner(el.authStatusBanner, "Passwords do not match.", "error");
+          confirmInput.focus();
+          return;
+        }
+
+        el.signupSubmitBtn.disabled = true;
         try {
           const user = await apiFetch("/api/auth/signup", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: document.getElementById("signupEmail").value.trim(),
-              password: document.getElementById("signupPassword").value,
-            }),
+            body: JSON.stringify({ email, password }),
           });
           el.signupForm.reset();
           setAuthenticatedUser(user);
           showBanner(el.statusBanner, `Account created and signed in as ${user.email}.`, "success");
           await loadDocuments();
         } catch (err) {
-          showBanner(el.statusBanner, err.message, "error");
+          showBanner(el.authStatusBanner, err.message, "error");
+        } finally {
+          el.signupSubmitBtn.disabled = false;
         }
       });
 
@@ -1063,6 +1431,7 @@
         formData.append("title", titleInput.value.trim());
         formData.append("file", fileInput.files[0]);
 
+        el.uploadSubmitBtn.disabled = true;
         try {
           const created = await apiFetch("/api/documents/upload", {
             method: "POST",
@@ -1073,6 +1442,8 @@
           await loadDocuments();
         } catch (err) {
           showBanner(el.statusBanner, err.message, "error");
+        } finally {
+          el.uploadSubmitBtn.disabled = false;
         }
       });
 
@@ -1101,8 +1472,8 @@
         try {
           await apiFetch("/api/auth/logout", { method: "POST" });
         } catch (_) {}
-        setAuthenticatedUser(null);
-        showBanner(el.statusBanner, "Signed out.", "info");
+        setAuthenticatedUser(null, { routeMode: "login" });
+        showBanner(el.authStatusBanner, "You have been signed out.", "info");
       });
 
       el.closePreviewBtn.addEventListener("click", closePreviewModal);
@@ -1113,6 +1484,13 @@
       el.closeAuditBtn.addEventListener("click", closeAuditModal);
       el.auditModal.addEventListener("click", (evt) => {
         if (evt.target === el.auditModal) closeAuditModal();
+      });
+
+      document.addEventListener("keydown", (evt) => {
+        if (evt.key === "Escape") {
+          closePreviewModal();
+          closeAuditModal();
+        }
       });
 
       async function bootstrap() {
