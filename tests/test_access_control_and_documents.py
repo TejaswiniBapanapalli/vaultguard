@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException, UploadFile
+from pydantic import ValidationError
 from starlette.datastructures import Headers
 
 import app.main
@@ -17,7 +18,7 @@ from app.access_control import (
     require_document_manage,
     resolve_document_access,
 )
-from app.auth import AuthenticatedUser, get_current_user
+from app.auth import AuthenticatedUser, SignupRequest, get_current_user
 from app.db import GENESIS_HASH
 from app.routes.audit import get_document_audit_logs, verify_audit_logs
 from app.routes.documents import (
@@ -75,6 +76,9 @@ class FakePostgresConn:
 
     async def fetchrow(self, query: str, *args):
         q = " ".join(query.split())
+        if "FROM sessions s JOIN users u ON u.id = s.user_id" in q:
+            return None
+
         if "FROM documents d LEFT JOIN document_shares s" in q:
             doc_id, user_id = args[0], args[1]
             doc = self.documents.get(doc_id)
@@ -481,6 +485,45 @@ class TestDocumentsAndAccessControl(unittest.IsolatedAsyncioTestCase):
         for path, methods in spec["paths"].items():
             if path.startswith("/api/audit"):
                 self.assertEqual(set(methods.keys()), {"get"})
+
+    async def test_malicious_inline_html_svg_neutralized(self) -> None:
+        for fname, ctype, payload in (
+            ("evil.html", "text/html", b"<script>alert(1)</script>"),
+            ("evil.svg", "image/svg+xml", b"<svg onload='alert(1)'></svg>"),
+        ):
+            doc = await upload_document(
+                file=_make_upload(fname, payload, content_type=ctype),
+                title=fname,
+                current_user=self.owner,
+                conn=self.conn,
+            )
+            resp = await stream_document_content(
+                doc_id=str(doc.id), mode="view", current_user=self.owner, conn=self.conn
+            )
+            self.assertEqual(resp.media_type, "application/octet-stream")
+            self.assertEqual(resp.headers["X-Content-Type-Options"], "nosniff")
+            self.assertEqual(resp.headers["Content-Security-Policy"], "default-src 'none'; sandbox")
+
+    async def test_forged_session_and_role_escalation_blocked(self) -> None:
+        with self.assertRaises(HTTPException) as bad_cookie:
+            await get_current_user(session_token="forged-or-expired-token", conn=self.conn)
+        self.assertEqual(bad_cookie.exception.status_code, 401)
+
+        with self.assertRaises(ValidationError):
+            SignupRequest(email="attacker@example.com", password="StrongPassword123", role="admin")
+
+        with self.assertRaises(HTTPException) as missing_doc:
+            await resolve_document_access(self.conn, uuid4(), self.owner)
+        self.assertEqual(missing_doc.exception.status_code, 404)
+
+    async def test_root_serves_index_without_breaking_api(self) -> None:
+        resp = await app.main.serve_index()
+        self.assertEqual(resp.media_type, "text/html")
+        self.assertTrue(str(resp.path).endswith("index.html"))
+        api_paths = set(app.main.app.openapi()["paths"].keys())
+        self.assertIn("/api/auth/login", api_paths)
+        self.assertIn("/api/documents/upload", api_paths)
+        self.assertIn("/api/audit/verify", api_paths)
 
 
 

@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import asyncpg
 from fastapi import Depends, FastAPI, Request, Response
+from fastapi.responses import FileResponse
 
 from app.auth import router as auth_router
 from app.db import close_pool, get_conn, init_pool
@@ -46,6 +48,15 @@ async def add_security_headers(request: Request, call_next) -> Response:
     if request.url.path.startswith("/api/"):
         response.headers.setdefault("Cache-Control", "no-store")
     return response
+
+
+_INDEX_HTML_PATH = Path(__file__).resolve().parent / "static" / "index.html"
+
+
+@app.get("/", include_in_schema=False)
+async def serve_index() -> FileResponse:
+    """Serve the VaultGuard web interface (uploaded files are never stored in static/)."""
+    return FileResponse(_INDEX_HTML_PATH, media_type="text/html")
 
 
 @app.get("/health")
