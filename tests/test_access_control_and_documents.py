@@ -525,6 +525,52 @@ class TestDocumentsAndAccessControl(unittest.IsolatedAsyncioTestCase):
         self.assertIn("/api/documents/upload", api_paths)
         self.assertIn("/api/audit/verify", api_paths)
 
+    async def test_startup_lifespan_applies_schema_idempotently(self) -> None:
+        executed: list[str] = []
+        lifecycle: list[str] = []
+
+        class _FakeSchemaConn:
+            @asynccontextmanager
+            async def transaction(self):
+                yield _FakeTransaction()
+
+            async def execute(self, sql: str, *args):
+                executed.append(sql)
+                return "OK"
+
+        class _FakePool:
+            @asynccontextmanager
+            async def acquire(self):
+                yield _FakeSchemaConn()
+
+        async def _fake_init_pool():
+            lifecycle.append("init_pool")
+            return _FakePool()
+
+        async def _fake_close_pool():
+            lifecycle.append("close_pool")
+
+        orig_init = app.main.init_pool
+        orig_close = app.main.close_pool
+        orig_get_pool = app.db.get_pool
+        try:
+            app.main.init_pool = _fake_init_pool
+            app.main.close_pool = _fake_close_pool
+            app.db.get_pool = lambda: _FakePool()
+
+            async with app.main.lifespan(app.main.app):
+                lifecycle.append("running")
+
+            self.assertEqual(lifecycle, ["init_pool", "running", "close_pool"])
+            self.assertEqual(len(executed), 2)
+            self.assertIn("pg_advisory_xact_lock", executed[0])
+            self.assertIn("CREATE TABLE IF NOT EXISTS users", executed[1])
+            self.assertIn("CREATE TABLE IF NOT EXISTS audit_logs", executed[1])
+        finally:
+            app.main.init_pool = orig_init
+            app.main.close_pool = orig_close
+            app.db.get_pool = orig_get_pool
+
 
 
 if __name__ == "__main__":

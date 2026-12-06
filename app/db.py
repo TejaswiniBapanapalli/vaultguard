@@ -7,6 +7,7 @@ import json
 import os
 from collections.abc import AsyncIterator
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
@@ -17,6 +18,8 @@ load_dotenv()
 
 GENESIS_HASH = "GENESIS"
 _AUDIT_LOCK_KEY = 748291045
+_SCHEMA_LOCK_KEY = 748291046
+DEFAULT_SCHEMA_PATH = Path(__file__).resolve().parent.parent / "db" / "schema.sql"
 
 _pool: asyncpg.Pool | None = None
 
@@ -50,6 +53,17 @@ async def close_pool() -> None:
     if _pool is not None:
         await _pool.close()
         _pool = None
+
+
+async def apply_schema(schema_path: Path | None = None) -> None:
+    """Apply db/schema.sql idempotently under an advisory transaction lock."""
+    path = schema_path or DEFAULT_SCHEMA_PATH
+    schema_sql = path.read_text(encoding="utf-8")
+    pool = get_pool()
+    async with pool.acquire() as conn:
+        async with conn.transaction():
+            await conn.execute("SELECT pg_advisory_xact_lock($1)", _SCHEMA_LOCK_KEY)
+            await conn.execute(schema_sql)
 
 
 def get_pool() -> asyncpg.Pool:

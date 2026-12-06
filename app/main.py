@@ -10,16 +10,17 @@ from fastapi import Depends, FastAPI, Request, Response
 from fastapi.responses import FileResponse
 
 from app.auth import router as auth_router
-from app.db import close_pool, get_conn, init_pool
+from app.db import apply_schema, close_pool, get_conn, init_pool
 from app.routes.audit import router as audit_router
 from app.routes.documents import router as documents_router
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    """Initialize and cleanly tear down the PostgreSQL connection pool."""
+    """Initialize the PostgreSQL pool, apply schema idempotently, and tear down cleanly."""
     await init_pool()
     try:
+        await apply_schema()
         yield
     finally:
         await close_pool()
