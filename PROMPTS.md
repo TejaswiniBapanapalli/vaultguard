@@ -11,3 +11,9 @@
 - **What the AI produced:** Implemented resolve_document_access, require_document_manage, require_document_content_access, transactional audit logging, and unit tests.
 - **What was wrong with it:** Passing a malformed non-UUID string for doc_id could trigger a 500 database UUID cast error instead of a clean 404, and serving inline files without restrictive CSP headers risks stored XSS if an HTML/SVG file is viewed.
 - **What I did instead:** Verified UUID validation and strict content headers so invalid document IDs return 404 cleanly and inline previews cannot execute scripts in the app origin.
+
+## Entry 3 - 2026-12-06 | Commit: <SHA3>
+- **What I asked:** Refactored audit routes into app/routes/audit.py, enforced 404 on malformed UUIDs and 400 on self-sharing, added owner/admin document audit log reading, and verified SHA-256 hash chaining with normalized UTC timestamps.
+- **What the AI produced:** Added parse_uuid, self-share checks, GET /api/audit/documents/{doc_id}, GET /api/audit/verify returning broken_entry_id on tampering, normalize_utc_iso with microsecond precision, and 5 passing tests.
+- **What was wrong with it:** Timestamp formatting differences across database timezone offsets can cause hash verification mismatches if not normalized consistently, and malformed UUID path parameters could otherwise trigger 422/500 instead of clean 404 responses.
+- **What I did instead:** Standardized UTC microsecond timestamp normalization inside compute_audit_hash, verified non-owner 403 and tamper detection tests, and confirmed no PUT/PATCH/DELETE routes exist on audit logs.
