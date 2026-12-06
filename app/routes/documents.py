@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr
 from app.access_control import (
     AccessLevel,
     ContentMode,
+    parse_uuid,
     require_document_content_access,
     require_document_manage,
     resolve_document_access,
@@ -304,7 +305,7 @@ async def list_documents(
 
 @router.get("/{doc_id}", response_model=DocumentDetailOut)
 async def get_document_metadata(
-    doc_id: UUID,
+    doc_id: str,
     current_user: AuthenticatedUser = Depends(get_current_user),
     conn: asyncpg.Connection = Depends(get_conn),
 ) -> DocumentDetailOut:
@@ -325,7 +326,7 @@ async def get_document_metadata(
 
 @router.get("/{doc_id}/content")
 async def stream_document_content(
-    doc_id: UUID,
+    doc_id: str,
     mode: ContentMode = Query(default="view"),
     current_user: AuthenticatedUser = Depends(get_current_user),
     conn: asyncpg.Connection = Depends(get_conn),
@@ -333,6 +334,7 @@ async def stream_document_content(
     """Re-verify ownership/shares live and stream document bytes from PostgreSQL."""
     decision = await require_document_content_access(conn, doc_id, current_user, mode=mode)
     row = decision.document
+    parsed_doc_id = UUID(str(row["id"]))
 
     disposition: Literal["inline", "attachment"] = "attachment" if mode == "download" else "inline"
     stored_mime = row["mime_type"]
@@ -347,7 +349,7 @@ async def stream_document_content(
         actor_id=current_user.id,
         actor_email=current_user.email,
         action=mode,
-        document_id=doc_id,
+        document_id=parsed_doc_id,
         details={"access_level": decision.access_level},
     )
 
@@ -362,7 +364,7 @@ async def stream_document_content(
 
 @router.post("/{doc_id}/shares", response_model=ShareOut, status_code=status.HTTP_201_CREATED)
 async def share_document(
-    doc_id: UUID,
+    doc_id: str,
     payload: ShareRequest,
     current_user: AuthenticatedUser = Depends(get_current_user),
     conn: asyncpg.Connection = Depends(get_conn),
@@ -370,8 +372,15 @@ async def share_document(
     """Grant or update view/download permission for another user (owner or admin only)."""
     decision = await require_document_manage(conn, doc_id, current_user)
     doc_row = decision.document
+    parsed_doc_id = UUID(str(doc_row["id"]))
 
     grantee_email = normalize_email(payload.grantee_email)
+    if grantee_email == normalize_email(current_user.email):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot share a document with yourself.",
+        )
+
     grantee = await conn.fetchrow(
         "SELECT id, email FROM users WHERE email = $1",
         grantee_email,
@@ -399,7 +408,7 @@ async def share_document(
                           granted_by = EXCLUDED.granted_by
             RETURNING id, document_id, grantee_id, permission, granted_by, created_at
             """,
-            doc_id,
+            parsed_doc_id,
             grantee_id,
             payload.permission,
             current_user.id,
@@ -409,7 +418,7 @@ async def share_document(
             actor_id=current_user.id,
             actor_email=current_user.email,
             action="share",
-            document_id=doc_id,
+            document_id=parsed_doc_id,
             details={
                 "grantee_id": str(grantee_id),
                 "grantee_email": grantee["email"],
@@ -430,13 +439,15 @@ async def share_document(
 
 @router.delete("/{doc_id}/shares/{grantee_id}", response_model=MessageOut)
 async def revoke_share(
-    doc_id: UUID,
-    grantee_id: UUID,
+    doc_id: str,
+    grantee_id: str,
     current_user: AuthenticatedUser = Depends(get_current_user),
     conn: asyncpg.Connection = Depends(get_conn),
 ) -> MessageOut:
     """Immediately revoke a user's share on a document (owner or admin only)."""
-    await require_document_manage(conn, doc_id, current_user)
+    decision = await require_document_manage(conn, doc_id, current_user)
+    parsed_doc_id = UUID(str(decision.document["id"]))
+    parsed_grantee_id = parse_uuid(grantee_id, not_found_detail="Share not found.")
 
     async with conn.transaction():
         deleted_row = await conn.fetchrow(
@@ -445,8 +456,8 @@ async def revoke_share(
             WHERE document_id = $1 AND grantee_id = $2
             RETURNING id, permission
             """,
-            doc_id,
-            grantee_id,
+            parsed_doc_id,
+            parsed_grantee_id,
         )
         if deleted_row is None:
             raise HTTPException(
@@ -458,9 +469,9 @@ async def revoke_share(
             actor_id=current_user.id,
             actor_email=current_user.email,
             action="revoke",
-            document_id=doc_id,
+            document_id=parsed_doc_id,
             details={
-                "grantee_id": str(grantee_id),
+                "grantee_id": str(parsed_grantee_id),
                 "previous_permission": deleted_row["permission"],
             },
         )
@@ -470,24 +481,25 @@ async def revoke_share(
 
 @router.delete("/{doc_id}", response_model=MessageOut)
 async def delete_document(
-    doc_id: UUID,
+    doc_id: str,
     current_user: AuthenticatedUser = Depends(get_current_user),
     conn: asyncpg.Connection = Depends(get_conn),
 ) -> MessageOut:
     """Soft-delete a document and log deletion in the same transaction (owner or admin only)."""
-    await require_document_manage(conn, doc_id, current_user)
+    decision = await require_document_manage(conn, doc_id, current_user)
+    parsed_doc_id = UUID(str(decision.document["id"]))
 
     async with conn.transaction():
         await conn.execute(
             "UPDATE documents SET is_deleted = TRUE WHERE id = $1 AND is_deleted = FALSE",
-            doc_id,
+            parsed_doc_id,
         )
         await record_audit_log(
             conn,
             actor_id=current_user.id,
             actor_email=current_user.email,
             action="delete",
-            document_id=doc_id,
+            document_id=parsed_doc_id,
         )
 
     return MessageOut(detail="Document deleted.")

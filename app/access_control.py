@@ -26,14 +26,32 @@ class AccessDecision:
     can_manage: bool
 
 
+def parse_uuid(
+    raw_id: UUID | str,
+    *,
+    not_found_detail: str = "Document not found.",
+) -> UUID:
+    """Parse a UUID path/argument safely, raising HTTP 404 on invalid UUID format."""
+    if isinstance(raw_id, UUID):
+        return raw_id
+    try:
+        return UUID(str(raw_id))
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=not_found_detail,
+        ) from exc
+
+
 async def resolve_document_access(
     conn: asyncpg.Connection,
-    doc_id: UUID,
+    doc_id: UUID | str,
     user: AuthenticatedUser,
     *,
     include_data: bool = False,
 ) -> AccessDecision:
     """Re-query document ownership and document_shares live on every request."""
+    parsed_doc_id = parse_uuid(doc_id, not_found_detail="Document not found.")
     data_col = ", d.file_data" if include_data else ""
     row = await conn.fetchrow(
         f"""
@@ -45,7 +63,7 @@ async def resolve_document_access(
                ON s.document_id = d.id AND s.grantee_id = $2
         WHERE d.id = $1
         """,
-        doc_id,
+        parsed_doc_id,
         user.id,
     )
     if row is None or row["is_deleted"]:
@@ -98,7 +116,7 @@ async def resolve_document_access(
 
 async def require_document_manage(
     conn: asyncpg.Connection,
-    doc_id: UUID,
+    doc_id: UUID | str,
     user: AuthenticatedUser,
 ) -> AccessDecision:
     """Ensure the authenticated user is the document owner or an admin."""
@@ -113,7 +131,7 @@ async def require_document_manage(
 
 async def require_document_content_access(
     conn: asyncpg.Connection,
-    doc_id: UUID,
+    doc_id: UUID | str,
     user: AuthenticatedUser,
     *,
     mode: ContentMode,

@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-GENESIS_HASH = "0" * 64
+GENESIS_HASH = "GENESIS"
 _AUDIT_LOCK_KEY = 748291045
 
 _pool: asyncpg.Pool | None = None
@@ -66,6 +66,16 @@ async def get_conn() -> AsyncIterator[asyncpg.Connection]:
         yield conn
 
 
+def normalize_utc_iso(value: datetime | str) -> str:
+    """Normalize a datetime or ISO string to a microsecond-precision UTC ISO-8601 string."""
+    dt = datetime.fromisoformat(value) if isinstance(value, str) else value
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    else:
+        dt = dt.astimezone(timezone.utc)
+    return dt.isoformat(timespec="microseconds")
+
+
 def compute_audit_hash(
     *,
     prev_hash: str,
@@ -73,10 +83,17 @@ def compute_audit_hash(
     actor_email: str,
     action: str,
     document_id: UUID | str | None,
-    details: dict[str, Any],
-    created_at: datetime,
+    details: dict[str, Any] | str | None,
+    created_at: datetime | str,
 ) -> str:
     """Compute a deterministic SHA-256 hash chaining this entry to prev_hash."""
+    if details is None:
+        normalized_details: dict[str, Any] = {}
+    elif isinstance(details, str):
+        normalized_details = json.loads(details)
+    else:
+        normalized_details = dict(details)
+
     canonical_payload = json.dumps(
         {
             "prev_hash": prev_hash,
@@ -84,8 +101,8 @@ def compute_audit_hash(
             "actor_email": actor_email,
             "action": action,
             "document_id": str(document_id) if document_id is not None else None,
-            "details": details,
-            "created_at": created_at.astimezone(timezone.utc).isoformat(),
+            "details": normalized_details,
+            "created_at": normalize_utc_iso(created_at),
         },
         sort_keys=True,
         separators=(",", ":"),
@@ -151,8 +168,8 @@ async def record_audit_log(
         )
 
 
-async def verify_audit_chain(conn: asyncpg.Connection) -> tuple[bool, int, int | None]:
-    """Verify the entire audit log hash chain and return (valid, count, broken_id)."""
+async def verify_audit_chain(conn: asyncpg.Connection) -> dict[str, Any]:
+    """Recompute the SHA-256 hash chain from GENESIS across all audit_logs rows."""
     rows = await conn.fetch(
         """
         SELECT id, actor_id, actor_email, action, document_id, details,
@@ -164,19 +181,25 @@ async def verify_audit_chain(conn: asyncpg.Connection) -> tuple[bool, int, int |
 
     expected_prev = GENESIS_HASH
     for row in rows:
-        raw_details = row["details"]
-        details = json.loads(raw_details) if isinstance(raw_details, str) else dict(raw_details)
         expected_entry = compute_audit_hash(
             prev_hash=expected_prev,
             actor_id=row["actor_id"],
             actor_email=row["actor_email"],
             action=row["action"],
             document_id=row["document_id"],
-            details=details,
+            details=row["details"],
             created_at=row["created_at"],
         )
         if row["prev_hash"] != expected_prev or row["entry_hash"] != expected_entry:
-            return False, len(rows), int(row["id"])
+            return {
+                "valid": False,
+                "total_entries": len(rows),
+                "broken_entry_id": int(row["id"]),
+            }
         expected_prev = row["entry_hash"]
 
-    return True, len(rows), None
+    return {
+        "valid": True,
+        "total_entries": len(rows),
+        "broken_entry_id": None,
+    }

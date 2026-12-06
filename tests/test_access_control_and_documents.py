@@ -5,18 +5,21 @@ from __future__ import annotations
 import io
 import unittest
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException, UploadFile
 from starlette.datastructures import Headers
 
+import app.main
 from app.access_control import (
     require_document_content_access,
     require_document_manage,
     resolve_document_access,
 )
 from app.auth import AuthenticatedUser, get_current_user
+from app.db import GENESIS_HASH
+from app.routes.audit import get_document_audit_logs, verify_audit_logs
 from app.routes.documents import (
     MAX_UPLOAD_BYTES,
     ShareRequest,
@@ -193,6 +196,16 @@ class FakePostgresConn:
                         )
             return rows
 
+        if "FROM audit_logs WHERE document_id = $1 ORDER BY created_at ASC, id ASC" in q:
+            doc_id = args[0]
+            return sorted(
+                [dict(row) for row in self.audit_logs if row["document_id"] == doc_id],
+                key=lambda row: (row["created_at"], row["id"]),
+            )
+
+        if "FROM audit_logs ORDER BY id ASC" in q:
+            return sorted([dict(row) for row in self.audit_logs], key=lambda row: row["id"])
+
         raise AssertionError(f"Unexpected fetch query: {q}")
 
 
@@ -363,6 +376,112 @@ class TestDocumentsAndAccessControl(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(HTTPException) as manage_deleted:
             await require_document_manage(self.conn, doc.id, self.owner)
         self.assertEqual(manage_deleted.exception.status_code, 404)
+
+    async def test_invalid_uuid_returns_404_and_self_share_returns_400(self) -> None:
+        with self.assertRaises(HTTPException) as bad_access:
+            await resolve_document_access(self.conn, "not-a-valid-uuid", self.owner)
+        self.assertEqual(bad_access.exception.status_code, 404)
+
+        with self.assertRaises(HTTPException) as bad_stream:
+            await stream_document_content(
+                doc_id="invalid-uuid", mode="view", current_user=self.owner, conn=self.conn
+            )
+        self.assertEqual(bad_stream.exception.status_code, 404)
+
+        with self.assertRaises(HTTPException) as bad_audit:
+            await get_document_audit_logs(
+                doc_id="invalid-uuid", current_user=self.owner, conn=self.conn
+            )
+        self.assertEqual(bad_audit.exception.status_code, 404)
+
+        doc = await upload_document(
+            file=_make_upload("notes.txt", b"hello"),
+            title="Notes",
+            current_user=self.owner,
+            conn=self.conn,
+        )
+        with self.assertRaises(HTTPException) as bad_grantee:
+            await revoke_share(
+                doc_id=str(doc.id),
+                grantee_id="not-a-uuid",
+                current_user=self.owner,
+                conn=self.conn,
+            )
+        self.assertEqual(bad_grantee.exception.status_code, 404)
+
+        with self.assertRaises(HTTPException) as self_share:
+            await share_document(
+                doc_id=str(doc.id),
+                payload=ShareRequest(grantee_email="OWNER@example.com", permission="view"),
+                current_user=self.owner,
+                conn=self.conn,
+            )
+        self.assertEqual(self_share.exception.status_code, 400)
+
+    async def test_audit_access_verification_and_tamper_detection(self) -> None:
+        doc = await upload_document(
+            file=_make_upload("audit.pdf", b"%PDF-1.4 audit"),
+            title="Audit Doc",
+            current_user=self.owner,
+            conn=self.conn,
+        )
+        await share_document(
+            doc_id=str(doc.id),
+            payload=ShareRequest(grantee_email=self.viewer.email, permission="download"),
+            current_user=self.owner,
+            conn=self.conn,
+        )
+        await stream_document_content(
+            doc_id=str(doc.id), mode="view", current_user=self.viewer, conn=self.conn
+        )
+        await stream_document_content(
+            doc_id=str(doc.id), mode="download", current_user=self.viewer, conn=self.conn
+        )
+
+        # Non-owners (both shared grantee and outsider) are rejected with 403
+        for non_owner in (self.viewer, self.outsider):
+            with self.assertRaises(HTTPException) as denied:
+                await get_document_audit_logs(
+                    doc_id=str(doc.id), current_user=non_owner, conn=self.conn
+                )
+            self.assertEqual(denied.exception.status_code, 403)
+
+        # Owner and admin receive chronological entries for this document
+        owner_logs = await get_document_audit_logs(
+            doc_id=str(doc.id), current_user=self.owner, conn=self.conn
+        )
+        admin_logs = await get_document_audit_logs(
+            doc_id=str(doc.id), current_user=self.admin, conn=self.conn
+        )
+        self.assertEqual([e.action for e in owner_logs], ["upload", "share", "view", "download"])
+        self.assertEqual([e.id for e in admin_logs], [e.id for e in owner_logs])
+        self.assertEqual(self.conn.audit_logs[0]["prev_hash"], GENESIS_HASH)
+
+        # Simulate non-UTC timezone representation returned from DB -> still verifies valid
+        ist_offset = timezone(timedelta(hours=5, minutes=30))
+        self.conn.audit_logs[1]["created_at"] = self.conn.audit_logs[1]["created_at"].astimezone(
+            ist_offset
+        )
+
+        verified = await verify_audit_logs(_=self.owner, conn=self.conn)
+        self.assertTrue(verified.valid)
+        self.assertEqual(verified.total_entries, 4)
+        self.assertIsNone(verified.broken_entry_id)
+
+        # Tamper with row #2 in the database -> exact broken_entry_id detected
+        tampered_id = self.conn.audit_logs[1]["id"]
+        self.conn.audit_logs[1]["action"] = "tampered_action"
+        tampered = await verify_audit_logs(_=self.owner, conn=self.conn)
+        self.assertFalse(tampered.valid)
+        self.assertEqual(tampered.total_entries, 4)
+        self.assertEqual(tampered.broken_entry_id, tampered_id)
+
+        # Confirm NO PUT, PATCH, or DELETE routes exist for /api/audit*
+        spec = app.main.app.openapi()
+        for path, methods in spec["paths"].items():
+            if path.startswith("/api/audit"):
+                self.assertEqual(set(methods.keys()), {"get"})
+
 
 
 if __name__ == "__main__":
