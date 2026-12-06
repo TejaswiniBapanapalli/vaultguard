@@ -1,0 +1,1 @@
+"""VaultGuard application package."""
