@@ -23,3 +23,9 @@
 - **What the AI produced:** Added GET / serving index.html with safe DOM .textContent rendering, disabled download buttons for view-only shares, audit chain verification display, THREATS.md covering 7 threat categories, and 3 new unit tests (8 tests passing).
 - **What was wrong with it:** Inline file previews in browsers can execute active HTML/SVG scripts if served without safe handling/headers, and UI permission hiding alone must never replace server-side authorization.
 - **What I did instead:** Added tests verifying neutralized inline HTML/SVG preview handling, forged session/role escalation rejection, and / serving index.html without interfering with /api/* routes.
+
+## Entry 4 - 2026-12-06 | Commit: <SHA4>
+- **What I asked:** Built a responsive web interface at / (app/static/index.html) for auth, upload, sharing, instant revocation, view/download actions, per-document audit logs, and chain verification, plus THREATS.md covering threats, mitigations, and tests.
+- **What the AI produced:** Added GET / serving index.html with safe DOM .textContent rendering, disabled download buttons for view-only shares, audit chain verification display, THREATS.md covering 7 threat categories, and 3 new unit tests (8 tests passing).
+- **What was wrong with it:** Inline file previews in browsers can execute active HTML/SVG scripts if served without safe handling/headers, and UI permission hiding alone must never replace server-side authorization.
+- **What I did instead:** Added tests verifying neutralized inline HTML/SVG preview handling, forged session/role escalation rejection, and / serving index.html without interfering with /api/* routes.
