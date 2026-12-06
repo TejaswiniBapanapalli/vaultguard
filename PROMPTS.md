@@ -29,3 +29,9 @@
 - **What the AI produced:** Added GET / serving index.html with safe DOM .textContent rendering, disabled download buttons for view-only shares, audit chain verification display, THREATS.md covering 7 threat categories, and 3 new unit tests (8 tests passing).
 - **What was wrong with it:** Inline file previews in browsers can execute active HTML/SVG scripts if served without safe handling/headers, and UI permission hiding alone must never replace server-side authorization.
 - **What I did instead:** Added tests verifying neutralized inline HTML/SVG preview handling, forged session/role escalation rejection, and / serving index.html without interfering with /api/* routes.
+
+## Entry 5 - 2026-12-06 | Commit: <SHA5>
+- **What I asked:** Added idempotent startup schema execution in app/main.py using db/schema.sql and created tests/test_live_integration.py to verify signup, login, upload, view/download permissions, immediate revocation, owner audit logs, and hash chain verification against live PostgreSQL.
+- **What the AI produced:** Implemented apply_schema() with pg_advisory_xact_lock in app/db.py, called it in FastAPI lifespan after init_pool(), added startup ordering unit test, and verified test_end_to_end_live_flow against Neon PostgreSQL.
+- **What was wrong with it:** Running live integration tests inside an offline sandbox fails with DNS/network errors if not skipped cleanly when offline, and unclosed HTTP error responses can trigger Python 3.14 ResourceWarnings.
+- **What I did instead:** Verified live end-to-end execution against real PostgreSQL, added fail-fast startup handling and explicit HTTPError cleanup, and confirmed all unit and live integration checks pass.
