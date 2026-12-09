@@ -6,31 +6,34 @@
   <title>VaultGuard — Zero-Trust Cryptographic Vault</title>
   <style>
     :root {
-      --bg: #050913;
-      --bg-elevated: #0b1324;
-      --surface: #0f172a;
-      --surface-2: #172236;
-      --surface-3: #22314c;
-      --border: #24334a;
-      --border-strong: #3a4f70;
+      --bg: #070b14;
+      --bg-elevated: rgba(11, 17, 31, 0.88);
+      --surface: rgba(13, 20, 36, 0.82);
+      --surface-solid: #0d1424;
+      --surface-2: rgba(22, 33, 56, 0.84);
+      --surface-3: rgba(33, 49, 80, 0.92);
+      --border: rgba(56, 189, 248, 0.16);
+      --border-subtle: #24334b;
+      --border-strong: rgba(34, 211, 238, 0.38);
       --text: #f8fafc;
       --text-secondary: #cbd5e1;
       --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
       --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --accent-soft: rgba(56, 189, 248, 0.13);
-      --indigo: #818cf8;
+      --accent-soft: rgba(34, 211, 238, 0.12);
       --indigo-soft: rgba(129, 140, 248, 0.14);
-      --success: #22c55e;
-      --success-soft: rgba(34, 197, 94, 0.14);
-      --warning: #f59e0b;
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --warning: #fbbf24;
       --warning-soft: rgba(245, 158, 11, 0.14);
-      --danger: #ef4444;
+      --danger: #f87171;
       --danger-soft: rgba(239, 68, 68, 0.14);
-      --radius: 12px;
-      --radius-sm: 8px;
-      --shadow-card: 0 16px 38px -16px rgba(2, 6, 23, 0.85), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
-      --shadow-modal: 0 28px 70px -14px rgba(2, 6, 23, 0.92);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow-card: 0 20px 44px -18px rgba(2, 6, 23, 0.9), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+      --shadow-glow: 0 0 40px -14px rgba(34, 211, 238, 0.28), 0 22px 48px -18px rgba(2, 6, 23, 0.92);
+      --shadow-modal: 0 28px 72px -12px rgba(2, 6, 23, 0.95);
     }
 
     * { box-sizing: border-box; }
@@ -38,7 +41,7 @@
     body {
       margin: 0;
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
+      background-color: #070b14;
       background-image:
         linear-gradient(180deg, rgba(7, 11, 20, 0.72), rgba(7, 11, 20, 0.86)),
         url('/static/vault-bg.png');
@@ -53,9 +56,9 @@
     }
 
     .container {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 22px 18px 58px;
+      padding: 20px 18px 60px;
     }
 
     header {
@@ -64,9 +67,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      background: rgba(10, 16, 30, 0.78);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
     }
 
     .brand {
@@ -79,17 +86,17 @@
       width: 42px;
       height: 42px;
       border-radius: 11px;
-      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 55%, #818cf8 100%);
+      background: linear-gradient(135deg, #22d3ee 0%, #10b981 100%);
       display: grid;
       place-items: center;
-      color: #041e30;
-      box-shadow: 0 10px 24px -8px rgba(56, 189, 248, 0.55);
+      color: #04202b;
+      box-shadow: 0 8px 22px -6px rgba(34, 211, 238, 0.55);
       flex-shrink: 0;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.28rem;
+      font-size: 1.24rem;
       font-weight: 750;
       letter-spacing: -0.02em;
       display: flex;
@@ -97,21 +104,9 @@
       gap: 8px;
     }
 
-    .brand-tag {
-      font-size: 0.67rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 2px 7px;
-      border-radius: 999px;
-      color: #7dd3fc;
-      background: var(--accent-soft);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
     .brand p {
-      margin: 2px 0 0;
-      font-size: 0.81rem;
+      margin: 1px 0 0;
+      font-size: 0.79rem;
       color: var(--muted);
     }
 
@@ -119,51 +114,75 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+    }
+
+    .telemetry-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-emerald {
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.9);
+    }
+
+    .dot-cyan {
+      background: #22d3ee;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.9);
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 600;
       background: var(--surface-2);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-subtle);
       color: var(--text-secondary);
-      letter-spacing: 0.01em;
+      letter-spacing: 0.02em;
       white-space: nowrap;
     }
 
     .pill-view {
-      color: #7dd3fc;
-      border-color: rgba(56, 189, 248, 0.44);
+      color: #67e8f9;
+      border-color: rgba(34, 211, 238, 0.44);
       background: var(--accent-soft);
     }
 
     .pill-download {
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.44);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
       background: var(--success-soft);
+    }
+
+    .pill-owner {
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.45);
+      background: var(--indigo-soft);
     }
 
     .pill-role {
       color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.44);
+      border-color: rgba(245, 158, 11, 0.42);
       background: var(--warning-soft);
     }
 
     .pill-indigo {
       color: #c7d2fe;
-      border-color: rgba(129, 140, 248, 0.44);
+      border-color: rgba(129, 140, 248, 0.42);
       background: var(--indigo-soft);
     }
 
     .pill-action {
       text-transform: uppercase;
-      font-size: 0.69rem;
+      font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.05em;
       padding: 3px 8px;
@@ -175,10 +194,38 @@
       background: var(--danger-soft);
     }
 
-    .card {
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(10px);
+    .summary-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 17, 31, 0.72);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .summary-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-num {
+      color: var(--cyan);
+      font-weight: 750;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius);
       padding: 22px;
       margin-bottom: 20px;
@@ -196,48 +243,29 @@
 
     .section-head h2 {
       margin: 0;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 650;
       letter-spacing: -0.01em;
     }
 
     .section-subtitle {
       margin: 2px 0 14px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--muted);
     }
 
-    /* Centered Single-Card Cyber-Vault Auth Views */
+    /* Obsidian Glassmorphism Auth Screens */
     .auth-shell {
-      max-width: 465px;
-      margin: 28px auto 14px;
-    }
-
-    .posture-strip {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .posture-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 600;
-      color: #bae6fd;
-      background: rgba(11, 19, 36, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      box-shadow: 0 4px 14px -6px rgba(56, 189, 248, 0.35);
+      max-width: 460px;
+      margin: 34px auto 16px;
     }
 
     .auth-card {
+      background: rgba(10, 16, 30, 0.82);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(34, 211, 238, 0.32);
+      box-shadow: var(--shadow-glow);
       padding: 28px 26px 24px;
-      border-color: rgba(56, 189, 248, 0.25);
       position: relative;
       overflow: hidden;
     }
@@ -247,7 +275,26 @@
       position: absolute;
       inset: 0 0 auto 0;
       height: 2px;
-      background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, transparent);
+      background: linear-gradient(90deg, transparent, #22d3ee, #10b981, transparent);
+    }
+
+    .auth-badge-row {
+      margin-bottom: 14px;
+    }
+
+    .zero-trust-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.69rem;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #67e8f9;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.38);
     }
 
     .auth-card-head {
@@ -257,14 +304,19 @@
     .auth-card-head h2 {
       margin: 0 0 6px;
       font-size: 1.38rem;
-      font-weight: 700;
+      font-weight: 750;
       letter-spacing: -0.02em;
     }
 
     .auth-card-head p {
       margin: 0;
-      font-size: 0.87rem;
+      font-size: 0.86rem;
       color: var(--muted);
+    }
+
+    .auth-card input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.24), 0 0 18px -6px rgba(34, 211, 238, 0.45);
     }
 
     .password-wrap {
@@ -274,87 +326,84 @@
     }
 
     .password-wrap input {
-      padding-right: 44px;
+      padding-right: 80px;
     }
 
     .pw-toggle-btn {
       position: absolute;
-      right: 6px;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 6px 8px;
+      right: 7px;
+      background: rgba(22, 33, 56, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      color: var(--text-secondary);
+      padding: 4px 9px;
       border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 5px;
     }
 
     .pw-toggle-btn:hover {
       color: var(--text);
-      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.14);
     }
 
     .auth-submit {
       width: 100%;
       padding: 11px 16px;
-      font-size: 0.92rem;
+      font-size: 0.93rem;
       margin-top: 6px;
     }
 
     .auth-switch {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
+      margin-top: 18px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border-subtle);
       text-align: center;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--muted);
+    }
+
+    .posture-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .posture-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #bae6fd;
+      background: rgba(11, 17, 31, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
     }
 
     .link-btn {
       background: none;
       border: none;
       padding: 2px 4px;
-      color: var(--accent);
+      color: var(--cyan);
       font-weight: 600;
       font-size: inherit;
       cursor: pointer;
     }
 
     .link-btn:hover {
-      color: #7dd3fc;
+      color: #a5f3fc;
       text-decoration: underline;
     }
 
-    /* Dashboard Summary Strip */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .stat-card {
-      background: rgba(15, 23, 42, 0.84);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .stat-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .stat-value {
-      font-size: 1.5rem;
-      font-weight: 750;
-      letter-spacing: -0.02em;
-    }
-
-    /* Interactive Vault Dropzone */
+    /* Interactive Cyber-Teal Vault Dropzone */
     .upload-stack {
       display: flex;
       flex-direction: column;
@@ -370,19 +419,19 @@
 
     .dropzone {
       position: relative;
-      border: 1.5px dashed var(--border-strong);
+      border: 1.5px dashed rgba(34, 211, 238, 0.44);
       border-radius: var(--radius);
-      background: rgba(11, 19, 36, 0.78);
-      padding: 22px 18px;
+      background: rgba(8, 14, 26, 0.78);
+      padding: 24px 18px;
       text-align: center;
       transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
     }
 
     .dropzone:hover,
     .dropzone.drag-over {
-      border-color: var(--accent);
-      background: rgba(14, 165, 233, 0.08);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.09);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16), 0 0 28px -10px rgba(34, 211, 238, 0.45);
     }
 
     .dropzone input[type="file"] {
@@ -395,21 +444,21 @@
     }
 
     .dropzone-icon {
-      color: var(--accent);
+      color: var(--cyan);
       margin-bottom: 6px;
       display: inline-flex;
     }
 
     .dropzone-title {
-      font-size: 0.92rem;
-      font-weight: 600;
+      font-size: 0.93rem;
+      font-weight: 650;
       color: var(--text);
     }
 
     .dropzone-sub {
       font-size: 0.8rem;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .fingerprint-box {
@@ -420,14 +469,14 @@
       gap: 10px;
       padding: 11px 14px;
       border-radius: var(--radius-sm);
-      background: rgba(11, 19, 36, 0.95);
-      border: 1px solid rgba(56, 189, 248, 0.36);
+      background: rgba(8, 14, 26, 0.94);
+      border: 1px solid rgba(34, 211, 238, 0.36);
       font-size: 0.82rem;
     }
 
     .fingerprint-box.oversize {
-      border-color: rgba(239, 68, 68, 0.55);
-      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.6);
+      background: rgba(239, 68, 68, 0.09);
     }
 
     .fingerprint-meta {
@@ -442,7 +491,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      color: #7dd3fc;
+      color: #67e8f9;
       word-break: break-all;
     }
 
@@ -459,7 +508,7 @@
     .scope-tabs {
       display: inline-flex;
       background: var(--bg-elevated);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
       padding: 3px;
       gap: 3px;
@@ -475,14 +524,12 @@
       border-radius: 6px;
     }
 
-    .scope-tab:hover {
-      color: var(--text);
-    }
+    .scope-tab:hover { color: var(--text); }
 
     .scope-tab.active {
       background: var(--surface-3);
       color: var(--text);
-      box-shadow: 0 1px 2px rgba(2, 6, 23, 0.45);
+      box-shadow: 0 1px 2px rgba(2, 6, 23, 0.5);
     }
 
     .search-input-wrap {
@@ -513,7 +560,7 @@
       font-size: 0.72rem;
       color: var(--muted);
       background: var(--surface-2);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-subtle);
       border-radius: 5px;
       padding: 1px 6px;
       pointer-events: none;
@@ -526,8 +573,8 @@
     }
 
     .doc-card {
-      background: linear-gradient(180deg, rgba(23, 34, 54, 0.74) 0%, rgba(11, 19, 36, 0.84) 100%);
-      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(20, 30, 50, 0.78) 0%, rgba(10, 16, 30, 0.88) 100%);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius);
       padding: 16px;
       display: flex;
@@ -562,12 +609,12 @@
     }
 
     .share-hint {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
-      padding: 4px 8px;
+      padding: 5px 9px;
       border-radius: 6px;
-      background: rgba(11, 19, 36, 0.65);
-      border: 1px solid rgba(56, 189, 248, 0.18);
+      background: rgba(8, 14, 26, 0.7);
+      border: 1px solid rgba(34, 211, 238, 0.16);
     }
 
     label {
@@ -586,7 +633,7 @@
       width: 100%;
       padding: 10px 12px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-subtle);
       background: var(--bg-elevated);
       color: var(--text);
       font-size: 0.9rem;
@@ -596,17 +643,15 @@
     input:focus,
     select:focus {
       outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
     }
 
-    .form-row {
-      margin-bottom: 14px;
-    }
+    .form-row { margin-bottom: 14px; }
 
     .inline-form {
       display: grid;
-      grid-template-columns: 1fr 122px auto;
+      grid-template-columns: 1fr 124px auto;
       gap: 8px;
       align-items: center;
     }
@@ -615,9 +660,7 @@
       .upload-top-row, .inline-form, .doc-grid {
         grid-template-columns: 1fr;
       }
-      .auth-shell {
-        margin-top: 14px;
-      }
+      .auth-shell { margin-top: 16px; }
     }
 
     button {
@@ -625,9 +668,9 @@
       border: 1px solid transparent;
       border-radius: var(--radius-sm);
       padding: 8px 14px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      font-size: 0.85rem;
+      font-weight: 650;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, filter 0.15s ease;
     }
 
     button:disabled {
@@ -636,17 +679,18 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
-      color: #06253a;
+      background: linear-gradient(135deg, #22d3ee 0%, #10b981 100%);
+      color: #04202b;
+      box-shadow: 0 8px 20px -8px rgba(34, 211, 238, 0.55);
     }
     .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%);
+      filter: brightness(1.08);
     }
 
     .btn-secondary {
       background: var(--surface-2);
       color: var(--text);
-      border-color: var(--border);
+      border-color: var(--border-subtle);
     }
     .btn-secondary:hover:not(:disabled) {
       background: var(--surface-3);
@@ -668,7 +712,7 @@
     }
 
     .btn-xs {
-      padding: 3px 7px;
+      padding: 3px 8px;
       font-size: 0.72rem;
       border-radius: 6px;
     }
@@ -683,7 +727,7 @@
       padding: 11px 14px;
       border-radius: var(--radius-sm);
       margin-bottom: 16px;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       border: 1px solid transparent;
       display: none;
     }
@@ -691,13 +735,13 @@
     .banner.show { display: block; }
     .banner.info {
       background: var(--accent-soft);
-      border-color: rgba(56, 189, 248, 0.4);
-      color: #bae6fd;
+      border-color: rgba(34, 211, 238, 0.4);
+      color: #a5f3fc;
     }
     .banner.success {
       background: var(--success-soft);
-      border-color: rgba(34, 197, 94, 0.42);
-      color: #bbf7d0;
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
     }
     .banner.error {
       background: var(--danger-soft);
@@ -706,7 +750,7 @@
     }
 
     .shares-box {
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--border-subtle);
       padding-top: 12px;
       display: flex;
       flex-direction: column;
@@ -726,8 +770,8 @@
       gap: 8px;
       padding: 7px 10px;
       border-radius: var(--radius-sm);
-      background: rgba(9, 15, 29, 0.9);
-      border: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.86);
+      border: 1px solid var(--border-subtle);
       font-size: 0.81rem;
     }
 
@@ -742,12 +786,12 @@
 
     .empty-state-box {
       grid-column: 1 / -1;
-      border: 1px dashed var(--border);
+      border: 1px dashed var(--border-subtle);
       border-radius: var(--radius);
       padding: 28px 18px;
       text-align: center;
       color: var(--muted);
-      background: rgba(11, 19, 36, 0.48);
+      background: rgba(8, 14, 26, 0.5);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -780,7 +824,7 @@
     .modal {
       width: min(880px, 100%);
       max-height: 88vh;
-      background: var(--surface);
+      background: var(--surface-solid);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius);
       box-shadow: var(--shadow-modal);
@@ -789,7 +833,7 @@
       overflow: hidden;
     }
 
-    /* Slide-over Drawer for Visual Hash-Chain Audit Viewer */
+    /* Slide-over Drawer for Linked Cryptographic Hash-Chain Audit Viewer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -803,9 +847,9 @@
     .drawer-backdrop.open { display: flex; }
 
     .drawer {
-      width: min(860px, 100%);
+      width: min(680px, 100%);
       height: 100%;
-      background: var(--surface);
+      background: var(--surface-solid);
       border-left: 1px solid var(--border-strong);
       box-shadow: var(--shadow-modal);
       display: flex;
@@ -819,8 +863,8 @@
       align-items: center;
       gap: 12px;
       padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(11, 19, 36, 0.88);
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(8, 14, 26, 0.92);
     }
 
     .modal-head h3 {
@@ -836,6 +880,17 @@
       flex: 1;
     }
 
+    .drawer-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(8, 14, 26, 0.95);
+    }
+
     .audit-summary-bar {
       display: flex;
       flex-wrap: wrap;
@@ -844,41 +899,114 @@
       gap: 10px;
       padding: 11px 14px;
       border-radius: var(--radius-sm);
-      background: rgba(11, 19, 36, 0.9);
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
+      background: rgba(8, 14, 26, 0.9);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
       font-size: 0.82rem;
     }
 
-    .chain-cell {
+    .chain-timeline {
+      position: relative;
+      padding-left: 24px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 14px;
     }
 
-    .chain-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .chain-timeline::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: linear-gradient(180deg, rgba(34, 211, 238, 0.65), rgba(16, 185, 129, 0.45));
+    }
+
+    .chain-node {
+      position: relative;
+      background: rgba(17, 25, 44, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chain-node::before {
+      content: "";
+      position: absolute;
+      left: -20px;
+      top: 16px;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--cyan);
+      border: 2px solid var(--surface-solid);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.8);
+    }
+
+    .chain-node-head {
+      display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .chain-arrow {
-      color: var(--accent);
+    .chain-node-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seq-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
       font-weight: 700;
-    }
-
-    .hash-chip {
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: rgba(11, 19, 36, 0.95);
-      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(8, 14, 26, 0.95);
+      border: 1px solid var(--border-subtle);
       color: var(--text-secondary);
     }
 
-    .hash-chip-entry {
-      border-color: rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
+    .chain-node-meta {
+      font-size: 0.79rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .hash-link-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(7, 11, 20, 0.92);
+      border: 1px solid rgba(34, 211, 238, 0.22);
+    }
+
+    .hash-link-text {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+
+    .chain-arrow {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .hash-current {
+      color: #67e8f9;
     }
 
     .preview-text {
@@ -888,7 +1016,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.84rem;
       background: #090e1a;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
       padding: 14px;
     }
@@ -904,32 +1032,9 @@
     .preview-frame {
       width: 100%;
       height: 66vh;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
       background: #fff;
-    }
-
-    .audit-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.8rem;
-    }
-
-    .audit-table th, .audit-table td {
-      text-align: left;
-      padding: 10px 10px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-      word-break: break-word;
-    }
-
-    .audit-table th {
-      position: sticky;
-      top: 0;
-      background: var(--surface);
-      color: var(--muted);
-      font-weight: 600;
-      z-index: 1;
     }
 
     .mono {
@@ -950,36 +1055,35 @@
           </svg>
         </div>
         <div>
-          <h1>VaultGuard <span class="brand-tag">Zero-Trust</span></h1>
-          <p>Server-Enforced RBAC • SHA-256 Append-Only Audit</p>
+          <h1>VaultGuard</h1>
+          <p>Zero-Trust Cryptographic Vault • SHA-256 Append-Only Audit</p>
         </div>
       </div>
 
       <div id="userHeaderActions" class="header-actions hidden">
-        <span id="currentUserEmail" class="pill"></span>
+        <span class="pill"><span class="telemetry-dot dot-emerald"></span>SERVER AUTH: ENFORCED</span>
+        <span class="pill"><span class="telemetry-dot dot-cyan"></span>SHA-256 AUDIT CHAIN: ACTIVE</span>
+        <span id="currentUserEmail" class="pill pill-indigo"></span>
         <span id="currentUserRole" class="pill pill-role"></span>
-        <button id="verifyChainBtn" type="button" class="btn-secondary">Verify Audit Chain</button>
-        <button id="logoutBtn" type="button" class="btn-secondary">Sign Out</button>
+        <button id="verifyChainBtn" type="button" class="btn-secondary btn-sm">Verify Audit Chain</button>
+        <button id="logoutBtn" type="button" class="btn-secondary btn-sm">Sign Out</button>
       </div>
     </header>
 
     <div id="auditVerifyBanner" class="banner" role="status" aria-live="polite"></div>
 
-    <!-- Separate Centered Single-Card Auth Views (/login and /signup) -->
+    <!-- Separate Centered Obsidian Glassmorphism Auth Views (/login and /signup) -->
     <section id="authSection" class="auth-shell hidden">
-      <div class="posture-strip" aria-label="Security posture">
-        <span class="posture-badge">Server-Enforced Auth</span>
-        <span class="posture-badge">Immediate Revocation</span>
-        <span class="posture-badge">SHA-256 Audit Chain</span>
-      </div>
-
       <div id="authStatusBanner" class="banner" role="status" aria-live="polite"></div>
 
       <!-- Sign In View -->
       <div id="loginCard" class="card auth-card">
+        <div class="auth-badge-row">
+          <span class="zero-trust-badge">ZERO-TRUST VAULT ACCESS</span>
+        </div>
         <div class="auth-card-head">
           <h2>Sign In</h2>
-          <p>Authenticate with server-side sessions to unlock your cryptographic vault.</p>
+          <p>Authenticate with server-managed HttpOnly sessions to unlock your vault.</p>
         </div>
         <form id="loginForm">
           <div class="form-row">
@@ -990,10 +1094,10 @@
             <label for="loginPassword">Password</label>
             <div class="password-wrap">
               <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password" />
-              <button type="button" class="pw-toggle-btn" data-toggle-target="loginPassword" aria-label="Show password"></button>
+              <button type="button" class="pw-toggle-btn" data-toggle-target="loginPassword" aria-label="Show password">Show</button>
             </div>
           </div>
-          <button id="loginSubmitBtn" type="submit" class="btn-primary auth-submit">Sign In</button>
+          <button id="loginSubmitBtn" type="submit" class="btn-primary auth-submit">Sign In to Vault</button>
         </form>
         <div class="auth-switch">
           <span>Don't have an account?</span>
@@ -1003,9 +1107,12 @@
 
       <!-- Create Account View -->
       <div id="signupCard" class="card auth-card hidden">
+        <div class="auth-badge-row">
+          <span class="zero-trust-badge">ZERO-TRUST VAULT ACCESS</span>
+        </div>
         <div class="auth-card-head">
-          <h2>Create Account</h2>
-          <p>Provision a private VaultGuard workspace protected by bcrypt &amp; live RBAC.</p>
+          <h2>Create Vault Account</h2>
+          <p>Provision a private VaultGuard identity protected by bcrypt &amp; live RBAC.</p>
         </div>
         <form id="signupForm">
           <div class="form-row">
@@ -1016,50 +1123,51 @@
             <label for="signupPassword">Password (min 8 characters)</label>
             <div class="password-wrap">
               <input id="signupPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters" />
-              <button type="button" class="pw-toggle-btn" data-toggle-target="signupPassword" aria-label="Show password"></button>
+              <button type="button" class="pw-toggle-btn" data-toggle-target="signupPassword" aria-label="Show password">Show</button>
             </div>
           </div>
           <div class="form-row">
             <label for="signupConfirmPassword">Confirm Password</label>
             <div class="password-wrap">
               <input id="signupConfirmPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Re-enter your password" />
-              <button type="button" class="pw-toggle-btn" data-toggle-target="signupConfirmPassword" aria-label="Show password"></button>
+              <button type="button" class="pw-toggle-btn" data-toggle-target="signupConfirmPassword" aria-label="Show password">Show</button>
             </div>
           </div>
-          <button id="signupSubmitBtn" type="submit" class="btn-primary auth-submit">Create Account</button>
+          <button id="signupSubmitBtn" type="submit" class="btn-primary auth-submit">Create Vault Account</button>
         </form>
         <div class="auth-switch">
           <span>Already have an account?</span>
           <button id="goToLoginBtn" type="button" class="link-btn">Sign in</button>
         </div>
       </div>
+
+      <div class="posture-strip" aria-label="Security posture">
+        <span class="posture-badge">Server-Enforced RBAC</span>
+        <span class="posture-badge">Immediate Access Revocation</span>
+        <span class="posture-badge">SHA-256 Audit Chain</span>
+      </div>
     </section>
 
     <!-- Authenticated Vault Workspace -->
     <main id="vaultSection" class="hidden">
-      <div id="statusBanner" class="banner" role="status" aria-live="polite"></div>
+      <div id="vaultSummarySubbar" class="summary-subbar" aria-label="Vault overview">
+        <div class="summary-metrics">
+          <span><span id="statOwnedCount" class="summary-num">0</span> Owned Documents</span>
+          <span>•</span>
+          <span><span id="statSharedCount" class="summary-num">0</span> Shared With Me</span>
+          <span>•</span>
+          <span><span id="statOutgoingShares" class="summary-num">0</span> Active Shares</span>
+        </div>
+        <span class="pill">PostgreSQL BYTEA Isolation</span>
+      </div>
 
-      <section class="stats-grid" aria-label="Vault overview">
-        <div class="stat-card">
-          <div class="stat-label">Owned Documents</div>
-          <div id="statOwnedCount" class="stat-value">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Shared With Me</div>
-          <div id="statSharedCount" class="stat-value">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Active Shares</div>
-          <div id="statOutgoingShares" class="stat-value">0</div>
-        </div>
-      </section>
+      <div id="statusBanner" class="banner" role="status" aria-live="polite"></div>
 
       <section class="card">
         <div class="section-head">
           <h2>Upload Document</h2>
-          <span class="pill">Max 5 MiB • Private by default</span>
+          <span class="pill">Private by default • Max 5 MiB</span>
         </div>
-        <p class="section-subtitle">Files are stored privately in PostgreSQL <code>BYTEA</code> and fingerprinted client-side before upload.</p>
         <form id="uploadForm" class="upload-stack">
           <div class="upload-top-row">
             <div>
@@ -1070,7 +1178,7 @@
           </div>
 
           <div id="vaultDropzone" class="dropzone">
-            <input id="docFile" type="file" required aria-label="Select or drop a file to upload" />
+            <input id="docFile" type="file" required aria-label="Drag & drop file here or click to browse" />
             <div class="dropzone-icon" aria-hidden="true">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1078,20 +1186,20 @@
                 <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
             </div>
-            <div class="dropzone-title">Drop a file here or click to browse</div>
-            <div class="dropzone-sub">Computes live SHA-256 fingerprint • Never exposed on a static URL</div>
+            <div class="dropzone-title">Drag &amp; drop file here or click to browse</div>
+            <div class="dropzone-sub">Private by default • Max 5 MiB stored in PostgreSQL</div>
           </div>
 
           <div id="fileFingerprintPreview" class="fingerprint-box hidden"></div>
         </form>
       </section>
 
-      <!-- Scope Tabs & Search Filter Bar -->
+      <!-- Search & Scope Filter Bar -->
       <section class="card filter-toolbar" aria-label="Filter vault documents">
         <div class="scope-tabs" role="tablist" aria-label="Document scope">
           <button type="button" class="scope-tab active" data-scope="all" role="tab" aria-selected="true">All</button>
           <button type="button" class="scope-tab" data-scope="owned" role="tab" aria-selected="false">Owned</button>
-          <button type="button" class="scope-tab" data-scope="shared" role="tab" aria-selected="false">Shared</button>
+          <button type="button" class="scope-tab" data-scope="shared" role="tab" aria-selected="false">Shared with me</button>
         </div>
 
         <div class="search-input-wrap">
@@ -1101,7 +1209,7 @@
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
           </span>
-          <input id="docSearchInput" type="search" placeholder="Search by title, filename, MIME type, or email..." aria-label="Search documents" />
+          <input id="docSearchInput" type="search" placeholder="Search documents..." aria-label="Search documents" />
           <span class="shortcut-kbd" aria-hidden="true">/</span>
         </div>
 
@@ -1137,7 +1245,7 @@
     </div>
   </div>
 
-  <!-- Audit Trail Drawer -->
+  <!-- Cryptographic Hash-Chain Slide-Over Audit Drawer -->
   <div id="auditModal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="auditModalTitle">
     <div class="drawer">
       <div class="modal-head">
@@ -1145,6 +1253,10 @@
         <button id="closeAuditBtn" type="button" class="btn-secondary btn-sm">Close</button>
       </div>
       <div id="auditModalBody" class="modal-body"></div>
+      <div class="drawer-footer">
+        <span id="drawerVerifyStatus" class="doc-meta">Cryptographic chain verification across all audit rows</span>
+        <button id="drawerVerifyChainBtn" type="button" class="btn-primary btn-sm">Verify Audit Chain</button>
+      </div>
     </div>
   </div>
 
@@ -1153,7 +1265,7 @@
       const MAX_CLIENT_BYTES = 5 * 1024 * 1024;
       const SVG_NS = "http://www.w3.org/2000/svg";
       const SHARE_EXPLANATIONS = {
-        view: "VIEW: Recipient can preview inline only; backend rejects downloads with HTTP 403.",
+        view: "VIEW ONLY: Recipient can preview inline; backend rejects downloads with HTTP 403.",
         download: "DOWNLOAD: Recipient can preview inline and download raw file bytes.",
       };
 
@@ -1203,6 +1315,8 @@
         ownedCountPill: document.getElementById("ownedCountPill"),
         sharedCountPill: document.getElementById("sharedCountPill"),
         verifyChainBtn: document.getElementById("verifyChainBtn"),
+        drawerVerifyChainBtn: document.getElementById("drawerVerifyChainBtn"),
+        drawerVerifyStatus: document.getElementById("drawerVerifyStatus"),
         logoutBtn: document.getElementById("logoutBtn"),
         previewModal: document.getElementById("previewModal"),
         previewModalTitle: document.getElementById("previewModalTitle"),
@@ -1257,12 +1371,20 @@
           const targetId = btn.getAttribute("data-toggle-target");
           const input = document.getElementById(targetId);
           if (!input) continue;
-          btn.replaceChildren(createSvgIcon("eye"));
+
+          const renderToggle = (revealed) => {
+            const label = document.createElement("span");
+            label.textContent = revealed ? "Hide" : "Show";
+            btn.setAttribute("aria-label", revealed ? "Hide password" : "Show password");
+            btn.setAttribute("aria-pressed", String(revealed));
+            btn.replaceChildren(createSvgIcon(revealed ? "eye-off" : "eye"), label);
+          };
+
+          renderToggle(false);
           btn.addEventListener("click", () => {
             const reveal = input.type === "password";
             input.type = reveal ? "text" : "password";
-            btn.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
-            btn.replaceChildren(createSvgIcon(reveal ? "eye-off" : "eye"));
+            renderToggle(reveal);
           });
         }
       }
@@ -1415,7 +1537,7 @@
             hashLabel.textContent = "SHA-256 preview unavailable in this browser context";
             return;
           }
-          hashLabel.textContent = `SHA-256: ${hex}`;
+          hashLabel.textContent = `SHA-256: ${hex.slice(0, 14)}...${hex.slice(-10)}`;
           hashLabel.title = hex;
 
           const copyBtn = makeButton("Copy", "btn-secondary btn-xs", () => copyText(hex, copyBtn));
@@ -1492,7 +1614,7 @@
         span.className = `pill ${isDownload ? "pill-download" : "pill-view"}`;
         span.appendChild(createSvgIcon(isDownload ? "download" : "eye"));
         const text = document.createElement("span");
-        text.textContent = isDownload ? "DOWNLOAD" : "VIEW";
+        text.textContent = isDownload ? "DOWNLOAD" : "VIEW ONLY";
         span.appendChild(text);
         return span;
       }
@@ -1592,10 +1714,10 @@
           titleWrap.appendChild(meta);
           header.appendChild(titleWrap);
 
-          const shareCountBadge = document.createElement("span");
-          shareCountBadge.className = `pill ${doc.shares.length ? "pill-indigo" : ""}`;
-          shareCountBadge.textContent = doc.shares.length ? `${doc.shares.length} shared` : "Private";
-          header.appendChild(shareCountBadge);
+          const ownerBadge = document.createElement("span");
+          ownerBadge.className = "pill pill-owner";
+          ownerBadge.textContent = "OWNER";
+          header.appendChild(ownerBadge);
 
           card.appendChild(header);
 
@@ -1627,7 +1749,7 @@
           emailInput.placeholder = "Share with colleague email";
 
           const permSelect = document.createElement("select");
-          for (const [val, label] of [["view", "VIEW"], ["download", "DOWNLOAD"]]) {
+          for (const [val, label] of [["view", "VIEW ONLY"], ["download", "DOWNLOAD"]]) {
             const opt = document.createElement("option");
             opt.value = val;
             opt.textContent = label;
@@ -1705,7 +1827,7 @@
           } else {
             const noShares = document.createElement("div");
             noShares.className = "doc-meta";
-            noShares.textContent = "Private — visible only to you.";
+            noShares.textContent = "Private — not shared with anyone";
             sharesBox.appendChild(noShares);
           }
 
@@ -1906,6 +2028,7 @@
       function closeAuditModal() {
         el.auditModal.classList.remove("open");
         el.auditModalBody.replaceChildren();
+        el.drawerVerifyStatus.textContent = "Cryptographic chain verification across all audit rows";
       }
 
       async function openAuditTrail(doc) {
@@ -1913,7 +2036,7 @@
         el.auditModalTitle.textContent = `Audit Trail: ${doc.title}`;
         const loading = document.createElement("p");
         loading.className = "empty-state";
-        loading.textContent = "Loading chronological SHA-256 audit chain...";
+        loading.textContent = "Loading chronological SHA-256 hash chain...";
         el.auditModalBody.appendChild(loading);
         el.auditModal.classList.add("open");
 
@@ -1931,98 +2054,111 @@
           const summaryBar = document.createElement("div");
           summaryBar.className = "audit-summary-bar";
           const countSpan = document.createElement("span");
-          countSpan.textContent = `${entries.length} chronological audit ${entries.length === 1 ? "event" : "events"}`;
+          countSpan.textContent = `${entries.length} linked cryptographic ${entries.length === 1 ? "entry" : "entries"}`;
           const chainBadge = document.createElement("span");
           chainBadge.className = "pill pill-indigo";
-          chainBadge.textContent = "SHA-256 Hash-Chained";
+          chainBadge.textContent = "SHA-256 Vertical Hash Chain";
           summaryBar.appendChild(countSpan);
           summaryBar.appendChild(chainBadge);
           el.auditModalBody.appendChild(summaryBar);
 
-          const table = document.createElement("table");
-          table.className = "audit-table";
-          const thead = document.createElement("thead");
-          const headRow = document.createElement("tr");
-          for (const col of ["#", "Time", "Action", "Actor", "Details", "Hash Chain (prev_hash -> entry_hash)"]) {
-            const th = document.createElement("th");
-            th.textContent = col;
-            headRow.appendChild(th);
-          }
-          thead.appendChild(headRow);
-          table.appendChild(thead);
+          const timeline = document.createElement("div");
+          timeline.className = "chain-timeline";
 
-          const tbody = document.createElement("tbody");
           for (const entry of entries) {
-            const tr = document.createElement("tr");
+            const node = document.createElement("article");
+            node.className = "chain-node";
 
-            const tdId = document.createElement("td");
-            tdId.textContent = String(entry.id);
-            tr.appendChild(tdId);
+            const head = document.createElement("div");
+            head.className = "chain-node-head";
 
-            const tdTime = document.createElement("td");
-            tdTime.textContent = formatDate(entry.created_at);
-            tr.appendChild(tdTime);
+            const left = document.createElement("div");
+            left.className = "chain-node-left";
 
-            const tdAction = document.createElement("td");
-            tdAction.appendChild(makeActionPill(entry.action));
-            tr.appendChild(tdAction);
+            const seq = document.createElement("span");
+            seq.className = "seq-badge";
+            seq.textContent = `#${entry.id}`;
 
-            const tdActor = document.createElement("td");
-            tdActor.textContent = entry.actor_email;
-            tr.appendChild(tdActor);
+            left.appendChild(seq);
+            left.appendChild(makeActionPill(entry.action));
 
-            const tdDetails = document.createElement("td");
-            tdDetails.className = "mono";
-            tdDetails.textContent = JSON.stringify(entry.details || {});
-            tr.appendChild(tdDetails);
+            const actorSpan = document.createElement("span");
+            actorSpan.className = "chain-node-meta";
+            actorSpan.textContent = entry.actor_email;
+            left.appendChild(actorSpan);
 
-            const tdChain = document.createElement("td");
-            const chainCell = document.createElement("div");
-            chainCell.className = "chain-cell";
+            const timeSpan = document.createElement("span");
+            timeSpan.className = "chain-node-meta";
+            timeSpan.textContent = formatDate(entry.created_at);
 
-            const chainRow = document.createElement("div");
-            chainRow.className = "chain-row mono";
+            head.appendChild(left);
+            head.appendChild(timeSpan);
+            node.appendChild(head);
 
-            const prevSpan = document.createElement("span");
-            prevSpan.className = "hash-chip";
-            prevSpan.title = `prev_hash: ${entry.prev_hash}`;
-            prevSpan.textContent = shortHash(entry.prev_hash);
+            if (entry.details && Object.keys(entry.details).length > 0) {
+              const detailsLine = document.createElement("div");
+              detailsLine.className = "chain-node-meta mono";
+              detailsLine.textContent = `details: ${JSON.stringify(entry.details)}`;
+              node.appendChild(detailsLine);
+            }
 
-            const copyPrevBtn = makeButton("Copy prev", "btn-secondary btn-xs", () =>
-              copyText(entry.prev_hash, copyPrevBtn)
-            );
-            copyPrevBtn.title = "Copy full prev_hash";
+            const hashBox = document.createElement("div");
+            hashBox.className = "hash-link-box";
+
+            const hashText = document.createElement("div");
+            hashText.className = "hash-link-text mono";
+
+            const prevLabel = document.createElement("span");
+            prevLabel.title = `prev_hash: ${entry.prev_hash}`;
+            prevLabel.textContent = `prev: ${shortHash(entry.prev_hash)}`;
 
             const arrow = document.createElement("span");
             arrow.className = "chain-arrow";
             arrow.textContent = "->";
 
-            const entrySpan = document.createElement("span");
-            entrySpan.className = "hash-chip hash-chip-entry";
-            entrySpan.title = `entry_hash: ${entry.entry_hash}`;
-            entrySpan.textContent = shortHash(entry.entry_hash);
+            const currLabel = document.createElement("span");
+            currLabel.className = "hash-current";
+            currLabel.title = `entry_hash: ${entry.entry_hash}`;
+            currLabel.textContent = `current: ${shortHash(entry.entry_hash)}`;
 
-            const copyEntryBtn = makeButton("Copy entry", "btn-secondary btn-xs", () =>
-              copyText(entry.entry_hash, copyEntryBtn)
+            hashText.appendChild(prevLabel);
+            hashText.appendChild(arrow);
+            hashText.appendChild(currLabel);
+
+            const copyBtn = makeButton("Copy Hash", "btn-secondary btn-xs", () =>
+              copyText(entry.entry_hash, copyBtn)
             );
-            copyEntryBtn.title = "Copy full entry_hash";
+            copyBtn.title = "Copy full SHA-256 entry_hash";
 
-            chainRow.appendChild(prevSpan);
-            chainRow.appendChild(copyPrevBtn);
-            chainRow.appendChild(arrow);
-            chainRow.appendChild(entrySpan);
-            chainRow.appendChild(copyEntryBtn);
-            chainCell.appendChild(chainRow);
-            tdChain.appendChild(chainCell);
-            tr.appendChild(tdChain);
+            hashBox.appendChild(hashText);
+            hashBox.appendChild(copyBtn);
+            node.appendChild(hashBox);
 
-            tbody.appendChild(tr);
+            timeline.appendChild(node);
           }
-          table.appendChild(tbody);
-          el.auditModalBody.appendChild(table);
+
+          el.auditModalBody.appendChild(timeline);
         } catch (err) {
           closeAuditModal();
           showBanner(el.statusBanner, err.message, "error");
+        }
+      }
+
+      async function verifyAuditChain(fromDrawer = false) {
+        try {
+          const res = await apiFetch("/api/audit/verify");
+          if (res.valid) {
+            const msg = `SHA-256 Chain Verified: GENESIS -> HEAD intact (${res.total_entries} entries verified).`;
+            showBanner(el.auditVerifyBanner, msg, "success");
+            if (fromDrawer) el.drawerVerifyStatus.textContent = msg;
+          } else {
+            const msg = `Audit Chain TAMPER DETECTED at entry #${res.broken_entry_id} (${res.total_entries} total entries).`;
+            showBanner(el.auditVerifyBanner, msg, "error");
+            if (fromDrawer) el.drawerVerifyStatus.textContent = msg;
+          }
+        } catch (err) {
+          showBanner(el.auditVerifyBanner, err.message, "error");
+          if (fromDrawer) el.drawerVerifyStatus.textContent = err.message;
         }
       }
 
@@ -2178,26 +2314,8 @@
         el.docSearchInput.focus();
       });
 
-      el.verifyChainBtn.addEventListener("click", async () => {
-        try {
-          const res = await apiFetch("/api/audit/verify");
-          if (res.valid) {
-            showBanner(
-              el.auditVerifyBanner,
-              `SHA-256 Chain Verified: GENESIS -> HEAD intact (${res.total_entries} entries verified).`,
-              "success"
-            );
-          } else {
-            showBanner(
-              el.auditVerifyBanner,
-              `Audit Chain TAMPER DETECTED at entry #${res.broken_entry_id} (${res.total_entries} total entries).`,
-              "error"
-            );
-          }
-        } catch (err) {
-          showBanner(el.auditVerifyBanner, err.message, "error");
-        }
-      });
+      el.verifyChainBtn.addEventListener("click", () => verifyAuditChain(false));
+      el.drawerVerifyChainBtn.addEventListener("click", () => verifyAuditChain(true));
 
       el.logoutBtn.addEventListener("click", async () => {
         try {
