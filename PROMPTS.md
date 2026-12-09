@@ -41,3 +41,9 @@
 - **What the AI produced:** Added GET /login and GET /signup routes in app/main.py serving index.html, split #loginCard and #signupCard with pushState/popstate routing and confirm-password validation, upgraded the dashboard with overview stats and a slide-over audit drawer, and updated unit tests (9/9 passing).
 - **What was wrong with it:** Direct /login and /signup navigation would 404 without explicit SPA routes, and mismatched passwords should be caught client-side before calling the signup endpoint.
 - **What I did instead:** Verified SPA routing and confirm-password checks in the updated frontend and unit test suite, then committed and pushed the changes.
+
+## Entry 7 - 2026-12-09 | Commit: <NEW_SHA>
+- **What I asked:** Separated login and signup views, upgraded the VaultGuard UI, and added dark cybersecurity vault background artwork (app/static/vault-bg.png) while keeping all backend routes, authorization checks, and tests intact.
+- **What the AI produced:** Updated app/main.py routes, app/static/index.html views and background layer, and unit tests, with app/static/vault-bg.png saved in static assets.
+- **What was wrong with it:** Needed browser hard-refresh verification so cached assets did not hide the new UI and background layer.
+- **What I did instead:** Verified unit tests, checked the rendered UI in the browser, and pushed the commit to the private GitHub repository.
