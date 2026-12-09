@@ -1,255 +1,491 @@
-﻿<!doctype html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VaultGuard — Zero-Trust Cryptographic Vault</title>
   <style>
     :root {
       --bg: #070b14;
-      --surface: rgba(16, 23, 38, 0.84);
-      --surface-solid: #101726;
-      --surface-2: rgba(24, 34, 56, 0.88);
+      --bg-elevated: rgba(11, 17, 31, 0.9);
+      --surface: rgba(13, 20, 36, 0.84);
+      --surface-solid: #0d1424;
+      --surface-2: rgba(22, 33, 56, 0.86);
+      --surface-3: rgba(33, 49, 80, 0.94);
       --border: rgba(56, 189, 248, 0.18);
-      --border-strong: rgba(34, 211, 238, 0.45);
+      --border-subtle: #24334b;
+      --border-strong: rgba(34, 211, 238, 0.42);
       --text: #f8fafc;
       --text-secondary: #cbd5e1;
       --muted: #94a3b8;
       --cyan: #22d3ee;
       --emerald: #10b981;
-      --danger: #f43f5e;
-      --warning: #f59e0b;
+      --accent-soft: rgba(34, 211, 238, 0.12);
+      --indigo-soft: rgba(129, 140, 248, 0.14);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.14);
       --radius: 14px;
+      --radius-sm: 9px;
+      --shadow-card: 0 20px 44px -18px rgba(2, 6, 23, 0.9), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+      --shadow-glow: 0 0 40px -14px rgba(34, 211, 238, 0.28), 0 22px 48px -18px rgba(2, 6, 23, 0.92);
+      --shadow-modal: 0 28px 72px -12px rgba(2, 6, 23, 0.95);
     }
 
     * { box-sizing: border-box; }
+
     html, body {
       margin: 0;
       min-height: 100%;
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
-      background-color: var(--bg);
+      background-color: #070b14;
       background-image:
-        linear-gradient(180deg, rgba(7, 11, 20, 0.68), rgba(7, 11, 20, 0.84)),
+        linear-gradient(180deg, rgba(7, 11, 20, 0.72), rgba(7, 11, 20, 0.86)),
         url('/static/vault-bg.png');
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
+      background-repeat: no-repeat;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
 
     .hidden { display: none !important; }
 
-    /* Auth Shell */
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 650;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, filter 0.15s ease, transform 0.15s ease;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22d3ee 0%, #10b981 100%);
+      color: #04202b;
+      box-shadow: 0 8px 20px -8px rgba(34, 211, 238, 0.55);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border-subtle);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.42);
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.28); }
+
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .btn-xs { padding: 3px 8px; font-size: 0.72rem; border-radius: 6px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="search"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.9rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 650;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .pill-view {
+      color: #67e8f9;
+      border-color: rgba(34, 211, 238, 0.44);
+      background: var(--accent-soft);
+    }
+
+    .pill-download {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
+      background: var(--success-soft);
+    }
+
+    .pill-owner, .pill-indigo {
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.45);
+      background: var(--indigo-soft);
+    }
+
+    .pill-role {
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.42);
+      background: var(--warning-soft);
+    }
+
+    .pill-danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.44);
+      background: var(--danger-soft);
+    }
+
+    .pill-action {
+      text-transform: uppercase;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+    }
+
+    .telemetry-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-emerald { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.9); }
+    .dot-cyan { background: #22d3ee; box-shadow: 0 0 8px rgba(34, 211, 238, 0.9); }
+
+    .banner {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      font-size: 0.87rem;
+      border: 1px solid transparent;
+      display: none;
+    }
+    .banner.show { display: block; }
+    .banner.info { background: var(--accent-soft); border-color: rgba(34, 211, 238, 0.4); color: #a5f3fc; }
+    .banner.success { background: var(--success-soft); border-color: rgba(16, 185, 129, 0.45); color: #a7f3d0; }
+    .banner.error { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.48); color: #fecaca; }
+
+    /* ================= AUTH SCREENS (/login & /signup) ================= */
     .auth-shell {
       min-height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 32px 16px;
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: center;
-      padding: 28px 16px;
-      gap: 22px;
+      gap: 20px;
     }
 
     .brand-hero {
       display: flex;
       align-items: center;
-      gap: 16px;
-      text-align: left;
+      justify-content: center;
+      gap: 14px;
     }
 
-    .shield-badge {
-      width: 56px;
-      height: 56px;
-      border-radius: 16px;
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #22d3ee 0%, #10b981 100%);
       display: grid;
       place-items: center;
-      background: linear-gradient(145deg, rgba(34, 211, 238, 0.18), rgba(16, 185, 129, 0.14));
-      border: 1px solid rgba(34, 211, 238, 0.45);
-      box-shadow: 0 0 28px rgba(34, 211, 238, 0.25);
-      color: var(--cyan);
+      color: #04202b;
+      box-shadow: 0 10px 26px -6px rgba(34, 211, 238, 0.55);
       flex-shrink: 0;
     }
 
     .brand-hero h1 {
       margin: 0;
-      font-size: 2rem;
+      font-size: 1.75rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #ffffff;
     }
 
     .brand-hero p {
-      margin: 4px 0 0;
-      font-size: 0.92rem;
+      margin: 2px 0 0;
+      font-size: 0.82rem;
       color: var(--text-secondary);
-      line-height: 1.4;
     }
 
     .auth-card {
-      width: 100%;
-      max-width: 470px;
-      background: var(--surface);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 28px 28px 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 36px rgba(34, 211, 238, 0.08);
+      background: rgba(10, 16, 30, 0.84);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(34, 211, 238, 0.34);
+      border-radius: 16px;
+      box-shadow: var(--shadow-glow);
+      padding: 28px 26px 24px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .pill-center {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 18px;
+    .auth-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #22d3ee, #10b981, transparent);
     }
 
-    .vault-pill {
+    .auth-card input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.24), 0 0 18px -6px rgba(34, 211, 238, 0.45);
+    }
+
+    .auth-badge-row { margin-bottom: 14px; }
+
+    .zero-trust-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
+      gap: 7px;
+      padding: 4px 11px;
       border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 700;
+      font-size: 0.69rem;
+      font-weight: 750;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--cyan);
+      color: #67e8f9;
       background: rgba(34, 211, 238, 0.12);
-      border: 1px solid rgba(34, 211, 238, 0.28);
+      border: 1px solid rgba(34, 211, 238, 0.38);
     }
 
-    .auth-title {
-      margin: 0 0 16px;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #fff;
-    }
+    .auth-card-head { margin-bottom: 18px; }
+    .auth-card-head h2 { margin: 0 0 5px; font-size: 1.36rem; font-weight: 750; letter-spacing: -0.02em; }
+    .auth-card-head p { margin: 0; font-size: 0.86rem; color: var(--muted); }
 
-    .field-group { margin-bottom: 16px; }
-    .field-label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 7px;
-    }
+    .form-row { margin-bottom: 14px; }
 
-    .input-wrap {
+    .password-wrap {
       position: relative;
       display: flex;
       align-items: center;
     }
+    .password-wrap input { padding-right: 80px; }
 
-    .input-icon {
+    .pw-toggle-btn {
       position: absolute;
-      left: 13px;
-      color: var(--muted);
-      pointer-events: none;
-      display: flex;
-    }
-
-    .auth-input {
-      width: 100%;
-      padding: 12px 14px 12px 40px;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      background: rgba(24, 34, 54, 0.85);
-      color: #fff;
-      font-size: 0.94rem;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .auth-input.has-toggle { padding-right: 68px; }
-    .auth-input:focus {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
-    }
-
-    .toggle-pass {
-      position: absolute;
-      right: 10px;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 4px 8px;
+      right: 7px;
+      background: rgba(22, 33, 56, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: var(--text-secondary);
+      padding: 4px 9px;
       border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
-    .toggle-pass:hover { color: var(--cyan); }
+    .pw-toggle-btn:hover {
+      color: var(--text);
+      border-color: rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.14);
+    }
 
-    .cta-btn {
+    .auth-submit {
       width: 100%;
+      padding: 11px 16px;
+      font-size: 0.94rem;
       margin-top: 6px;
-      padding: 13px 16px;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: #041318;
-      background: linear-gradient(90deg, #22d3ee 0%, #10b981 100%);
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(34, 211, 238, 0.28);
-      transition: transform 0.15s, filter 0.15s;
     }
-    .cta-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
 
-    .switch-row {
-      margin-top: 16px;
+    .auth-switch {
+      margin-top: 18px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border-subtle);
       text-align: center;
       font-size: 0.85rem;
       color: var(--muted);
     }
+
     .link-btn {
       background: none;
       border: none;
+      padding: 2px 4px;
       color: var(--cyan);
       font-weight: 600;
+      font-size: inherit;
       cursor: pointer;
-      padding: 0 2px;
-      font-size: 0.85rem;
     }
-    .link-btn:hover { text-decoration: underline; }
+    .link-btn:hover { color: #a5f3fc; text-decoration: underline; }
 
-    .posture-row {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    .posture-strip {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
     }
 
-    .posture-chip {
-      font-size: 0.7rem;
-      color: var(--text-secondary);
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      padding: 5px 9px;
-      border-radius: 999px;
+    .posture-badge {
       display: inline-flex;
       align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #bae6fd;
+      background: rgba(11, 17, 31, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    /* ================= SIDEBAR + TOPBAR WORKSPACE SHELL ================= */
+    .workspace-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      background: rgba(8, 13, 25, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 35;
+      transition: transform 0.2s ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+
+    .sidebar-brand .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+    }
+
+    .sidebar-brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .sidebar-brand-sub {
+      font-size: 0.68rem;
+      color: var(--cyan);
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
       gap: 5px;
     }
 
-    .error-banner {
-      margin-top: 12px;
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
       padding: 10px 12px;
-      border-radius: 9px;
-      font-size: 0.84rem;
-      background: rgba(244, 63, 94, 0.14);
-      border: 1px solid rgba(244, 63, 94, 0.4);
-      color: #fecdd3;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: left;
     }
 
-    /* Dashboard */
-    .vault-shell {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 20px 18px 48px;
+    .nav-item:hover {
+      background: rgba(34, 211, 238, 0.08);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.16), rgba(16, 185, 129, 0.1));
+      border-color: rgba(34, 211, 238, 0.34);
+      color: #67e8f9;
+    }
+
+    .sidebar-footer {
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-posture-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 0 6px;
+    }
+
+    .sidebar-signout {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      z-index: 30;
+    }
+
+    .main-column {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
     }
 
     .topbar {
@@ -258,815 +494,2059 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 14px 18px;
-      border-radius: 16px;
+      padding: 14px 24px;
+      background: rgba(10, 16, 30, 0.78);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+
+    .topbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      padding: 7px 9px;
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .initials-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #22d3ee 0%, #10b981 100%);
+      color: #04202b;
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.03em;
+      box-shadow: 0 4px 14px -4px rgba(34, 211, 238, 0.6);
+      flex-shrink: 0;
+    }
+
+    .workspace-content {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 22px 24px 56px;
+    }
+
+    /* ================= HERO WELCOME + 2x2 KPI GRID ================= */
+    .hero-kpi-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+      align-items: stretch;
+    }
+
+    .welcome-card {
+      background:
+        radial-gradient(480px 200px at 90% 10%, rgba(34, 211, 238, 0.14), transparent 70%),
+        rgba(13, 20, 36, 0.86);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .welcome-kicker {
+      font-size: 0.72rem;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .welcome-title {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .welcome-sub {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      max-width: 52ch;
+    }
+
+    .kpi-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
       background: var(--surface);
       backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .topbar-title { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em; }
-
-    .telemetry-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .tele-pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.32);
-      color: #6ee7b7;
-    }
-    .tele-pill.neutral {
-      background: rgba(34, 211, 238, 0.1);
-      border-color: rgba(34, 211, 238, 0.28);
-      color: var(--text-secondary);
-    }
-
-    .btn {
-      padding: 8px 13px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn:hover { border-color: var(--cyan); }
-    .btn-primary {
-      background: linear-gradient(90deg, #22d3ee, #10b981);
-      color: #041318;
-      border: none;
-      font-weight: 700;
-    }
-    .btn-danger {
-      background: rgba(244, 63, 94, 0.14);
-      border-color: rgba(244, 63, 94, 0.35);
-      color: #fda4af;
-    }
-
-    .sub-stats {
-      margin: 12px 4px 18px;
-      font-size: 0.84rem;
+    .kpi-label {
+      font-size: 0.7rem;
+      font-weight: 750;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
       color: var(--muted);
     }
 
-    .panel {
-      background: var(--surface);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 20px;
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
     }
 
-    .panel h2 {
-      margin: 0 0 14px;
-      font-size: 1.05rem;
-      font-weight: 700;
+    .kpi-value.status-ok {
+      font-size: 1.15rem;
+      color: #34d399;
+      letter-spacing: 0.02em;
+    }
+
+    .kpi-value.status-bad {
+      font-size: 1.15rem;
+      color: #f87171;
+      letter-spacing: 0.02em;
+    }
+
+    .kpi-foot {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* ================= CARDS, DROPZONE, FILTER & DOCS ================= */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .upload-stack { display: flex; flex-direction: column; gap: 14px; }
+    .upload-top-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
     }
 
     .dropzone {
-      border: 1.5px dashed rgba(34, 211, 238, 0.42);
-      border-radius: 14px;
-      padding: 24px 16px;
+      position: relative;
+      border: 1.5px dashed rgba(34, 211, 238, 0.44);
+      border-radius: var(--radius);
+      background: rgba(8, 14, 26, 0.78);
+      padding: 24px 18px;
       text-align: center;
-      background: rgba(15, 23, 42, 0.55);
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
     }
-    .dropzone:hover, .dropzone.dragover {
+    .dropzone:hover, .dropzone.drag-over {
       border-color: var(--cyan);
-      background: rgba(34, 211, 238, 0.08);
+      background: rgba(34, 211, 238, 0.09);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16), 0 0 28px -10px rgba(34, 211, 238, 0.45);
     }
-    .dropzone p { margin: 6px 0 0; font-size: 0.82rem; color: var(--muted); }
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .dropzone-icon { color: var(--cyan); margin-bottom: 6px; display: inline-flex; }
+    .dropzone-title { font-size: 0.93rem; font-weight: 650; color: var(--text); }
+    .dropzone-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
 
-    .upload-controls {
-      margin-top: 14px;
+    .fingerprint-box {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(8, 14, 26, 0.94);
+      border: 1px solid rgba(34, 211, 238, 0.36);
+      font-size: 0.82rem;
+    }
+    .fingerprint-box.oversize {
+      border-color: rgba(239, 68, 68, 0.6);
+      background: rgba(239, 68, 68, 0.09);
+    }
+    .fingerprint-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .fingerprint-hash {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      color: #67e8f9;
+      word-break: break-all;
     }
 
-    .fingerprint-bar {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
-      color: #6ee7b7;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(16, 185, 129, 0.28);
-      padding: 8px 12px;
-      border-radius: 9px;
-      flex: 1;
-      min-width: 240px;
-    }
-
-    .filter-bar {
+    .filter-toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 18px;
       align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
     }
-    .search-input {
+
+    .scope-tabs {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+    .scope-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+    }
+    .scope-tab:hover { color: var(--text); }
+    .scope-tab.active {
+      background: var(--surface-3);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(2, 6, 23, 0.5);
+    }
+
+    .search-input-wrap {
+      position: relative;
       flex: 1;
       min-width: 220px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
     }
-    .filter-tabs { display: flex; gap: 6px; }
-    .tab-btn.active {
-      background: rgba(34, 211, 238, 0.18);
-      border-color: var(--cyan);
-      color: var(--cyan);
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      display: inline-flex;
+    }
+    .search-input-wrap input { padding-left: 36px; padding-right: 40px; }
+    .shortcut-kbd {
+      position: absolute;
+      right: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 1px 6px;
+      pointer-events: none;
     }
 
     .doc-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 16px;
     }
 
     .doc-card {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(20, 30, 50, 0.78) 0%, rgba(10, 16, 30, 0.88) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 13px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
     }
+    .doc-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
 
-    .doc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .doc-name { font-weight: 700; font-size: 0.96rem; word-break: break-word; }
-    .doc-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .doc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .doc-title { margin: 0 0 3px; font-size: 1.02rem; font-weight: 650; word-break: break-word; }
+    .doc-meta { font-size: 0.8rem; color: var(--muted); word-break: break-word; }
 
-    .badge {
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .badge-owner { background: rgba(34, 211, 238, 0.16); color: var(--cyan); }
-    .badge-view { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
-    .badge-download { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
-
-    .doc-actions { display: flex; flex-wrap: wrap; gap: 7px; }
-    .share-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .share-input, .share-select {
-      padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.9);
-      color: var(--text);
-      font-size: 0.8rem;
-    }
-    .share-input { flex: 1; min-width: 140px; }
-
-    .recipient-chip {
-      display: flex;
+    .inline-form {
+      display: grid;
+      grid-template-columns: 1fr 124px auto;
+      gap: 8px;
       align-items: center;
+    }
+
+    .share-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 5px 9px;
+      border-radius: 6px;
+      background: rgba(8, 14, 26, 0.7);
+      border: 1px solid rgba(34, 211, 238, 0.16);
+    }
+
+    .shares-box {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chip-list { display: flex; flex-direction: column; gap: 6px; }
+    .share-chip {
+      display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
       padding: 7px 10px;
-      border-radius: 8px;
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.24);
-      font-size: 0.78rem;
+      border-radius: var(--radius-sm);
+      background: rgba(7, 11, 20, 0.86);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.81rem;
+    }
+    .share-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; word-break: break-all; }
+
+    .empty-state-box {
+      grid-column: 1 / -1;
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(8, 14, 26, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .empty-state { color: var(--muted); font-size: 0.88rem; margin: 0; }
+
+    /* ================= PREVIEW MODAL & AUDIT DRAWER ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(880px, 100%);
+      max-height: 88vh;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
-    /* Audit Drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 7, 18, 0.68);
-      backdrop-filter: blur(4px);
-      z-index: 40;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(5px);
+      display: none;
+      justify-content: flex-end;
+      z-index: 55;
     }
-    .audit-drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: min(460px, 95vw);
-      background: #0b111e;
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: min(680px, 100%);
+      height: 100%;
+      background: var(--surface-solid);
       border-left: 1px solid var(--border-strong);
-      z-index: 50;
+      box-shadow: var(--shadow-modal);
       display: flex;
       flex-direction: column;
-      padding: 20px;
+      overflow: hidden;
     }
-    .drawer-head {
+
+    .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(8, 14, 26, 0.92);
     }
-    .audit-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 0;
+    .modal-head h3 { margin: 0; font-size: 1.02rem; font-weight: 650; word-break: break-word; }
+    .modal-body { padding: 18px 20px; overflow: auto; flex: 1; }
+
+    .drawer-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(8, 14, 26, 0.95);
+    }
+
+    .audit-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(8, 14, 26, 0.9);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+    }
+
+    .chain-timeline {
+      position: relative;
+      padding-left: 24px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
     }
-    .audit-node {
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(16, 23, 38, 0.9);
-      border: 1px solid var(--border);
-      font-size: 0.8rem;
+    .chain-timeline::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: linear-gradient(180deg, rgba(34, 211, 238, 0.65), rgba(16, 185, 129, 0.45));
     }
-    .hash-box {
-      margin-top: 8px;
-      padding: 7px 9px;
-      border-radius: 7px;
-      background: rgba(7, 11, 20, 0.85);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    .chain-node {
+      position: relative;
+      background: rgba(17, 25, 44, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chain-node::before {
+      content: "";
+      position: absolute;
+      left: -20px;
+      top: 16px;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--cyan);
+      border: 2px solid var(--surface-solid);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.8);
+    }
+
+    .chain-node-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .chain-node-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .seq-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.72rem;
-      color: var(--cyan);
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(8, 14, 26, 0.95);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+    .chain-node-meta { font-size: 0.79rem; color: var(--muted); word-break: break-word; }
+
+    .hash-link-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(7, 11, 20, 0.92);
+      border: 1px solid rgba(34, 211, 238, 0.22);
+    }
+    .hash-link-text {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
       word-break: break-all;
+    }
+    .chain-arrow { color: var(--cyan); font-weight: 700; }
+    .hash-current { color: #67e8f9; }
+
+    .preview-text {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      background: #090e1a;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .preview-image { max-width: 100%; max-height: 68vh; display: block; margin: 0 auto; border-radius: var(--radius-sm); }
+    .preview-frame { width: 100%; height: 66vh; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: #fff; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.74rem; }
+
+    @media (max-width: 960px) {
+      .hero-kpi-grid { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+    }
+
+    @media (max-width: 720px) {
+      .workspace-content { padding: 16px 14px 48px; }
+      .topbar { padding: 12px 14px; }
+      .upload-top-row, .inline-form, .doc-grid, .kpi-grid-2x2 {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-  <!-- AUTH VIEW -->
-  <main id="authSection" class="auth-shell">
+  <!-- AUTH VIEWS (/login & /signup) -->
+  <section id="authSection" class="auth-shell hidden">
     <div class="brand-hero">
-      <div class="shield-badge" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          <rect x="9" y="10" width="6" height="5" rx="1"/>
-          <path d="M10 10V8a2 2 0 1 1 4 0v2"/>
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <rect x="9" y="11" width="6" height="5" rx="1"></rect>
+          <path d="M10 11V9a2 2 0 1 1 4 0v2"></path>
         </svg>
       </div>
       <div>
         <h1>VaultGuard</h1>
-        <p>Server-Enforced Document Vault &amp; Tamper-Evident Audit Trail</p>
+        <p>Zero-Trust Cryptographic Vault • SHA-256 Append-Only Audit</p>
       </div>
     </div>
 
-    <!-- SIGN IN CARD -->
-    <section id="loginCard" class="auth-card" aria-label="Sign in">
-      <div class="pill-center"><span class="vault-pill">ZERO-TRUST VAULT ACCESS</span></div>
+    <div id="authStatusBanner" class="banner" role="status" aria-live="polite"></div>
+
+    <!-- Sign In Card -->
+    <div id="loginCard" class="auth-card">
+      <div class="auth-badge-row">
+        <span class="zero-trust-badge">ZERO-TRUST VAULT ACCESS</span>
+      </div>
+      <div class="auth-card-head">
+        <h2>Sign In</h2>
+        <p>Authenticate with server-managed HttpOnly sessions to unlock your vault.</p>
+      </div>
       <form id="loginForm">
-        <div class="field-group">
-          <label class="field-label" for="loginEmail">Email Address</label>
-          <div class="input-wrap">
-            <span class="input-icon">✉</span>
-            <input id="loginEmail" class="auth-input" type="email" placeholder="Enter your email" required />
+        <div class="form-row">
+          <label for="loginEmail">Email Address</label>
+          <input id="loginEmail" type="email" required autocomplete="email" placeholder="you@company.com" />
+        </div>
+        <div class="form-row">
+          <label for="loginPassword">Password</label>
+          <div class="password-wrap">
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password" />
+            <button type="button" class="pw-toggle-btn" data-toggle-target="loginPassword" aria-label="Show password">Show</button>
           </div>
         </div>
-        <div class="field-group">
-          <label class="field-label" for="loginPassword">Password</label>
-          <div class="input-wrap">
-            <span class="input-icon">🔒</span>
-            <input id="loginPassword" class="auth-input has-toggle" type="password" placeholder="••••••••" required />
-            <button type="button" class="toggle-pass" data-target="loginPassword">Show</button>
-          </div>
-        </div>
-        <button id="loginBtn" type="submit" class="cta-btn">🔑 Sign In to Vault</button>
+        <button id="loginSubmitBtn" type="submit" class="btn-primary auth-submit">Sign In to Vault</button>
       </form>
-      <div class="switch-row">
-        Don't have an account? <button id="goToSignupBtn" type="button" class="link-btn">Create one</button>
-      </div>
-      <div class="posture-row">
-        <span class="posture-chip">👥 Server-Enforced RBAC</span>
-        <span class="posture-chip">🚫 Immediate Access Revocation</span>
-        <span class="posture-chip">🔗 SHA-256 Audit Chain</span>
-      </div>
-    </section>
-
-    <!-- SIGN UP CARD -->
-    <section id="signupCard" class="auth-card hidden" aria-label="Create account">
-      <div class="pill-center"><span class="vault-pill">ZERO-TRUST VAULT ACCESS</span></div>
-      <h2 class="auth-title">Create Vault Account</h2>
-      <form id="signupForm">
-        <div class="field-group">
-          <label class="field-label" for="signupEmail">Email Address</label>
-          <div class="input-wrap">
-            <span class="input-icon">✉</span>
-            <input id="signupEmail" class="auth-input" type="email" placeholder="Enter your email" required />
-          </div>
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="signupPassword">Password</label>
-          <div class="input-wrap">
-            <span class="input-icon">🔒</span>
-            <input id="signupPassword" class="auth-input has-toggle" type="password" placeholder="••••••••" minlength="6" required />
-            <button type="button" class="toggle-pass" data-target="signupPassword">Show</button>
-          </div>
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="signupConfirmPassword">Confirm Password</label>
-          <div class="input-wrap">
-            <span class="input-icon">🔒</span>
-            <input id="signupConfirmPassword" class="auth-input has-toggle" type="password" placeholder="••••••••" minlength="6" required />
-            <button type="button" class="toggle-pass" data-target="signupConfirmPassword">Show</button>
-          </div>
-        </div>
-        <button id="signupBtn" type="submit" class="cta-btn">🔑 Create Vault Account</button>
-      </form>
-      <div class="switch-row">
-        Already have an account? <button id="goToLoginBtn" type="button" class="link-btn">Sign in</button>
-      </div>
-      <div class="posture-row">
-        <span class="posture-chip">👥 Server-Enforced RBAC</span>
-        <span class="posture-chip">🚫 Immediate Access Revocation</span>
-        <span class="posture-chip">🔗 SHA-256 Audit Chain</span>
-      </div>
-    </section>
-
-    <div id="authError" class="error-banner hidden" role="alert"></div>
-  </main>
-
-  <!-- VAULT DASHBOARD VIEW -->
-  <div id="vaultSection" class="vault-shell hidden">
-    <header class="topbar">
-      <div class="topbar-left">
-        <span class="topbar-title">🛡️ VaultGuard</span>
-        <span class="tele-pill">● SERVER AUTH: ENFORCED</span>
-        <span class="tele-pill">🔗 SHA-256 AUDIT CHAIN: ACTIVE</span>
-      </div>
-      <div class="telemetry-pills">
-        <span id="currentUserEmail" class="tele-pill neutral"></span>
-        <span id="currentUserRole" class="tele-pill neutral"></span>
-        <button id="verifyChainBtn" type="button" class="btn">Verify Audit Chain</button>
-        <button id="logoutBtn" type="button" class="btn">Sign Out</button>
-      </div>
-    </header>
-
-    <div id="vaultSummaryBar" class="sub-stats"></div>
-    <div id="statusBanner" class="error-banner hidden" role="status"></div>
-
-    <!-- UPLOAD PANEL -->
-    <section class="panel">
-      <h2>Secure Vault Upload</h2>
-      <form id="uploadForm">
-        <div id="dropzone" class="dropzone">
-          <strong>Drag &amp; drop file here or click to browse</strong>
-          <p>Private by default • Max 5 MiB stored in PostgreSQL</p>
-          <input id="docFileInput" type="file" class="hidden" required />
-        </div>
-        <div class="upload-controls">
-          <div id="fileFingerprint" class="fingerprint-bar">No file selected yet — client-side SHA-256 hash computes on selection.</div>
-          <button id="uploadBtn" type="submit" class="btn btn-primary">⬆ Upload Document</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- FILTER BAR -->
-    <div class="filter-bar">
-      <input id="searchInput" class="search-input" type="search" placeholder="Search documents... (Press / to focus)" />
-      <div class="filter-tabs">
-        <button type="button" class="btn tab-btn active" data-filter="all">All</button>
-        <button type="button" class="btn tab-btn" data-filter="owned">Owned</button>
-        <button type="button" class="btn tab-btn" data-filter="shared">Shared with me</button>
+      <div class="auth-switch">
+        <span>Don't have an account?</span>
+        <button id="goToSignupBtn" type="button" class="link-btn">Create one</button>
       </div>
     </div>
 
-    <!-- OWNED DOCS -->
-    <section id="ownedSection" class="panel">
-      <h2>My Documents</h2>
-      <div id="ownedDocsList" class="doc-grid"></div>
-    </section>
+    <!-- Create Account Card -->
+    <div id="signupCard" class="auth-card hidden">
+      <div class="auth-badge-row">
+        <span class="zero-trust-badge">ZERO-TRUST VAULT ACCESS</span>
+      </div>
+      <div class="auth-card-head">
+        <h2>Create Vault Account</h2>
+        <p>Provision a private VaultGuard identity protected by bcrypt &amp; live RBAC.</p>
+      </div>
+      <form id="signupForm">
+        <div class="form-row">
+          <label for="signupEmail">Email Address</label>
+          <input id="signupEmail" type="email" required autocomplete="email" placeholder="colleague@company.com" />
+        </div>
+        <div class="form-row">
+          <label for="signupPassword">Password (min 8 characters)</label>
+          <div class="password-wrap">
+            <input id="signupPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters" />
+            <button type="button" class="pw-toggle-btn" data-toggle-target="signupPassword" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="signupConfirmPassword">Confirm Password</label>
+          <div class="password-wrap">
+            <input id="signupConfirmPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Re-enter your password" />
+            <button type="button" class="pw-toggle-btn" data-toggle-target="signupConfirmPassword" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <button id="signupSubmitBtn" type="submit" class="btn-primary auth-submit">Create Vault Account</button>
+      </form>
+      <div class="auth-switch">
+        <span>Already have an account?</span>
+        <button id="goToLoginBtn" type="button" class="link-btn">Sign in</button>
+      </div>
+    </div>
 
-    <!-- SHARED DOCS -->
-    <section id="sharedSection" class="panel">
-      <h2>Shared With Me</h2>
-      <div id="sharedDocsList" class="doc-grid"></div>
-    </section>
+    <div class="posture-strip" aria-label="Security posture">
+      <span class="posture-badge">Server-Enforced RBAC</span>
+      <span class="posture-badge">Immediate Access Revocation</span>
+      <span class="posture-badge">SHA-256 Audit Chain</span>
+    </div>
+  </section>
+
+  <!-- AUTHENTICATED VAULT DASHBOARD (SIDEBAR + TOPBAR + HERO + 2x2 KPI GRID) -->
+  <div id="vaultSection" class="workspace-layout hidden">
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <aside id="vaultSidebar" class="sidebar" aria-label="Vault navigation">
+      <div>
+        <div class="sidebar-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <rect x="9" y="11" width="6" height="5" rx="1"></rect>
+              <path d="M10 11V9a2 2 0 1 1 4 0v2"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="sidebar-brand-title">VaultGuard</div>
+            <div class="sidebar-brand-sub">Zero-Trust Vault</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-item active" data-nav="overview">Vault Overview</button>
+          <button type="button" class="nav-item" data-nav="upload">Upload &amp; Hash</button>
+          <button type="button" class="nav-item" data-nav="owned">My Documents</button>
+          <button type="button" class="nav-item" data-nav="shared">Shared With Me</button>
+          <button type="button" class="nav-item" data-nav="audit">Audit Chain</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-posture-note">PostgreSQL BYTEA • SHA-256 Append-Only Audit</div>
+        <button id="sidebarLogoutBtn" type="button" class="btn-danger btn-sm sidebar-signout">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebarToggleBtn" type="button" class="btn-secondary btn-sm mobile-menu-btn" aria-label="Toggle sidebar">Menu</button>
+          <span class="pill"><span class="telemetry-dot dot-emerald"></span>SERVER AUTH: ENFORCED</span>
+          <span class="pill"><span class="telemetry-dot dot-cyan"></span>SHA-256 AUDIT CHAIN: ACTIVE</span>
+        </div>
+
+        <div id="userHeaderActions" class="topbar-right">
+          <button id="verifyChainBtn" type="button" class="btn-secondary btn-sm">Verify Audit Chain</button>
+          <span id="currentUserEmail" class="pill pill-indigo"></span>
+          <span id="currentUserRole" class="pill pill-role"></span>
+          <div id="userInitialsBadge" class="initials-avatar" title="Signed-in user">VG</div>
+          <button id="logoutBtn" type="button" class="btn-secondary btn-sm">Sign Out</button>
+        </div>
+      </header>
+
+      <main class="workspace-content">
+        <div id="auditVerifyBanner" class="banner" role="status" aria-live="polite"></div>
+        <div id="statusBanner" class="banner" role="status" aria-live="polite"></div>
+
+        <!-- Welcome Banner + 2x2 Security & Vault Metric Cards -->
+        <section id="overviewSection" class="hero-kpi-grid" aria-label="Vault overview">
+          <div class="welcome-card">
+            <div>
+              <div class="welcome-kicker">Zero-Trust Cryptographic Workspace</div>
+              <h2 id="welcomeHeading" class="welcome-title">Welcome back</h2>
+              <p class="welcome-sub">All files are isolated inside PostgreSQL BYTEA with live per-request access checks, instant revocation, and an append-only SHA-256 audit chain.</p>
+            </div>
+            <div class="btn-row">
+              <button id="heroVerifyBtn" type="button" class="btn-primary btn-sm">Verify Audit Chain</button>
+              <button id="heroAuditBtn" type="button" class="btn-secondary btn-sm">Open Audit Trail</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid-2x2">
+            <div class="kpi-card">
+              <div class="kpi-label">Owned Documents</div>
+              <div id="statOwnedCount" class="kpi-value">0</div>
+              <div class="kpi-foot">Private by default</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Shared With Me</div>
+              <div id="statSharedCount" class="kpi-value">0</div>
+              <div class="kpi-foot">Live RBAC enforced</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active Shares</div>
+              <div id="statOutgoingShares" class="kpi-value">0</div>
+              <div class="kpi-foot">Instant revoke ready</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Audit Chain Status</div>
+              <div id="statAuditStatus" class="kpi-value status-ok">ACTIVE</div>
+              <div id="statAuditFoot" class="kpi-foot">GENESIS hash linked</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Drag-and-Drop Secure Vault Upload -->
+        <section id="uploadSection" class="card">
+          <div class="section-head">
+            <h2>Upload &amp; Fingerprint Document</h2>
+            <span class="pill">Private by default • Max 5 MiB</span>
+          </div>
+          <form id="uploadForm" class="upload-stack">
+            <div class="upload-top-row">
+              <div>
+                <label for="docTitle">Document Title</label>
+                <input id="docTitle" type="text" required maxlength="255" placeholder="Q4 Security Review" />
+              </div>
+              <button id="uploadSubmitBtn" type="submit" class="btn-primary">Upload to Vault</button>
+            </div>
+
+            <div id="vaultDropzone" class="dropzone">
+              <input id="docFile" type="file" required aria-label="Drag & drop file here or click to browse" />
+              <div class="dropzone-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+              <div class="dropzone-title">Drag &amp; drop file here or click to browse</div>
+              <div class="dropzone-sub">Private by default • Max 5 MiB stored in PostgreSQL</div>
+            </div>
+
+            <div id="fileFingerprintPreview" class="fingerprint-box hidden"></div>
+          </form>
+        </section>
+
+        <!-- Search & Scope Filter Bar -->
+        <section class="card filter-toolbar" aria-label="Filter vault documents">
+          <div class="scope-tabs" role="tablist" aria-label="Document scope">
+            <button type="button" class="scope-tab active" data-scope="all" role="tab" aria-selected="true">All</button>
+            <button type="button" class="scope-tab" data-scope="owned" role="tab" aria-selected="false">Owned</button>
+            <button type="button" class="scope-tab" data-scope="shared" role="tab" aria-selected="false">Shared with me</button>
+          </div>
+
+          <div class="search-input-wrap">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input id="docSearchInput" type="search" placeholder="Search documents..." aria-label="Search documents" />
+            <span class="shortcut-kbd" aria-hidden="true">/</span>
+          </div>
+
+          <button id="clearSearchBtn" type="button" class="btn-secondary btn-sm hidden">Clear</button>
+        </section>
+
+        <!-- My Documents -->
+        <section id="ownedSection" class="card">
+          <div class="section-head">
+            <h2>My Documents</h2>
+            <span id="ownedCountPill" class="pill">0 files</span>
+          </div>
+          <div id="ownedDocsList" class="doc-grid"></div>
+        </section>
+
+        <!-- Shared With Me -->
+        <section id="sharedSection" class="card">
+          <div class="section-head">
+            <h2>Shared With Me</h2>
+            <span id="sharedCountPill" class="pill">0 files</span>
+          </div>
+          <div id="sharedDocsList" class="doc-grid"></div>
+        </section>
+      </main>
+    </div>
   </div>
 
-  <!-- AUDIT DRAWER -->
-  <div id="auditBackdrop" class="drawer-backdrop hidden"></div>
-  <aside id="auditDrawer" class="audit-drawer hidden" aria-label="Cryptographic Audit Trail">
-    <div class="drawer-head">
-      <div>
-        <strong id="auditDrawerTitle">CRYPTOGRAPHIC AUDIT TRAIL</strong>
-        <div class="doc-meta">Tamper-Evident SHA-256 Append-Only Chain</div>
+  <!-- Preview Modal -->
+  <div id="previewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="previewModalTitle">Document Preview</h3>
+        <button id="closePreviewBtn" type="button" class="btn-secondary btn-sm">Close</button>
       </div>
-      <button id="closeAuditBtn" type="button" class="btn">✕</button>
+      <div id="previewModalBody" class="modal-body"></div>
     </div>
-    <div id="auditList" class="audit-list"></div>
-  </aside>
+  </div>
+
+  <!-- Cryptographic Hash-Chain Slide-Over Audit Drawer -->
+  <div id="auditModal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="auditModalTitle">
+    <div class="drawer">
+      <div class="modal-head">
+        <h3 id="auditModalTitle">Document Audit Trail</h3>
+        <button id="closeAuditBtn" type="button" class="btn-secondary btn-sm">Close</button>
+      </div>
+      <div id="auditModalBody" class="modal-body"></div>
+      <div class="drawer-footer">
+        <span id="drawerVerifyStatus" class="doc-meta">Cryptographic chain verification across all audit rows</span>
+        <button id="drawerVerifyChainBtn" type="button" class="btn-primary btn-sm">Verify Audit Chain</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const state = { user: null, owned: [], shared: [], filter: 'all', search: '' };
+    (function () {
+      const MAX_CLIENT_BYTES = 5 * 1024 * 1024;
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const SHARE_EXPLANATIONS = {
+        view: "VIEW ONLY: Recipient can preview inline; backend rejects downloads with HTTP 403.",
+        download: "DOWNLOAD: Recipient can preview inline and download raw file bytes.",
+      };
 
-    const $ = (id) => document.getElementById(id);
+      const state = {
+        user: null,
+        activeBlobUrl: null,
+        authView: window.location.pathname === "/signup" ? "signup" : "login",
+        ownedDocs: [],
+        sharedDocs: [],
+        searchQuery: "",
+        scopeFilter: "all",
+        droppedFile: null,
+      };
 
-    function showAuthView(mode) {
-      const isSignup = mode === 'signup';
-      $('loginCard').classList.toggle('hidden', isSignup);
-      $('signupCard').classList.toggle('hidden', !isSignup);
-      $('authError').classList.add('hidden');
-      const target = isSignup ? '/signup' : '/login';
-      if (window.location.pathname !== target) {
-        window.history.pushState({ authMode: mode }, '', target);
-      }
-    }
+      const el = {
+        authSection: document.getElementById("authSection"),
+        loginCard: document.getElementById("loginCard"),
+        signupCard: document.getElementById("signupCard"),
+        goToSignupBtn: document.getElementById("goToSignupBtn"),
+        goToLoginBtn: document.getElementById("goToLoginBtn"),
+        authStatusBanner: document.getElementById("authStatusBanner"),
+        vaultSection: document.getElementById("vaultSection"),
+        vaultSidebar: document.getElementById("vaultSidebar"),
+        sidebarBackdrop: document.getElementById("sidebarBackdrop"),
+        sidebarToggleBtn: document.getElementById("sidebarToggleBtn"),
+        sidebarLogoutBtn: document.getElementById("sidebarLogoutBtn"),
+        userHeaderActions: document.getElementById("userHeaderActions"),
+        currentUserEmail: document.getElementById("currentUserEmail"),
+        currentUserRole: document.getElementById("currentUserRole"),
+        userInitialsBadge: document.getElementById("userInitialsBadge"),
+        welcomeHeading: document.getElementById("welcomeHeading"),
+        heroVerifyBtn: document.getElementById("heroVerifyBtn"),
+        heroAuditBtn: document.getElementById("heroAuditBtn"),
+        statusBanner: document.getElementById("statusBanner"),
+        auditVerifyBanner: document.getElementById("auditVerifyBanner"),
+        loginForm: document.getElementById("loginForm"),
+        loginSubmitBtn: document.getElementById("loginSubmitBtn"),
+        signupForm: document.getElementById("signupForm"),
+        signupSubmitBtn: document.getElementById("signupSubmitBtn"),
+        uploadForm: document.getElementById("uploadForm"),
+        uploadSubmitBtn: document.getElementById("uploadSubmitBtn"),
+        docTitle: document.getElementById("docTitle"),
+        docFile: document.getElementById("docFile"),
+        vaultDropzone: document.getElementById("vaultDropzone"),
+        fileFingerprintPreview: document.getElementById("fileFingerprintPreview"),
+        docSearchInput: document.getElementById("docSearchInput"),
+        clearSearchBtn: document.getElementById("clearSearchBtn"),
+        overviewSection: document.getElementById("overviewSection"),
+        uploadSection: document.getElementById("uploadSection"),
+        ownedSection: document.getElementById("ownedSection"),
+        sharedSection: document.getElementById("sharedSection"),
+        ownedDocsList: document.getElementById("ownedDocsList"),
+        sharedDocsList: document.getElementById("sharedDocsList"),
+        statOwnedCount: document.getElementById("statOwnedCount"),
+        statSharedCount: document.getElementById("statSharedCount"),
+        statOutgoingShares: document.getElementById("statOutgoingShares"),
+        statAuditStatus: document.getElementById("statAuditStatus"),
+        statAuditFoot: document.getElementById("statAuditFoot"),
+        ownedCountPill: document.getElementById("ownedCountPill"),
+        sharedCountPill: document.getElementById("sharedCountPill"),
+        verifyChainBtn: document.getElementById("verifyChainBtn"),
+        drawerVerifyChainBtn: document.getElementById("drawerVerifyChainBtn"),
+        drawerVerifyStatus: document.getElementById("drawerVerifyStatus"),
+        logoutBtn: document.getElementById("logoutBtn"),
+        previewModal: document.getElementById("previewModal"),
+        previewModalTitle: document.getElementById("previewModalTitle"),
+        previewModalBody: document.getElementById("previewModalBody"),
+        closePreviewBtn: document.getElementById("closePreviewBtn"),
+        auditModal: document.getElementById("auditModal"),
+        auditModalTitle: document.getElementById("auditModalTitle"),
+        auditModalBody: document.getElementById("auditModalBody"),
+        closeAuditBtn: document.getElementById("closeAuditBtn"),
+      };
 
-    document.querySelectorAll('.toggle-pass').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const input = $(btn.dataset.target);
-        const show = input.type === 'password';
-        input.type = show ? 'text' : 'password';
-        btn.textContent = show ? 'Hide' : 'Show';
-      });
-    });
+      function createSvgIcon(kind) {
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("width", kind === "empty" ? "32" : "14");
+        svg.setAttribute("height", kind === "empty" ? "32" : "14");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
 
-    $('goToSignupBtn').addEventListener('click', () => showAuthView('signup'));
-    $('goToLoginBtn').addEventListener('click', () => showAuthView('login'));
-    window.addEventListener('popstate', () => {
-      if (!state.user) {
-        showAuthView(window.location.pathname === '/signup' ? 'signup' : 'login');
-      }
-    });
-
-    async function api(path, opts = {}) {
-      const res = await fetch(path, { credentials: 'same-origin', ...opts });
-      let data = null;
-      const ct = res.headers.get('content-type') || '';
-      if (ct.includes('application/json')) data = await res.json();
-      if (!res.ok) {
-        const msg = (data && (data.detail || data.message)) || `Request failed (${res.status})`;
-        throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg));
-      }
-      return data;
-    }
-
-    function setBanner(msg, ok = false) {
-      const el = $('statusBanner');
-      if (!msg) { el.classList.add('hidden'); return; }
-      el.textContent = msg;
-      el.style.borderColor = ok ? 'rgba(16, 185, 129, 0.45)' : 'rgba(244, 63, 94, 0.45)';
-      el.style.background = ok ? 'rgba(16, 185, 129, 0.14)' : 'rgba(244, 63, 94, 0.14)';
-      el.style.color = ok ? '#a7f3d0' : '#fecdd3';
-      el.classList.remove('hidden');
-    }
-
-    async function computeSha256(file) {
-      const buf = await file.arrayBuffer();
-      const hashBuf = await crypto.subtle.digest('SHA-256', buf);
-      return Array.from(new Uint8Array(hashBuf)).map((b) => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    const dropzone = $('dropzone');
-    const fileInput = $('docFileInput');
-    dropzone.addEventListener('click', () => fileInput.click());
-    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
-    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-    dropzone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropzone.classList.remove('dragover');
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        fileInput.files = e.dataTransfer.files;
-        fileInput.dispatchEvent(new Event('change'));
-      }
-    });
-
-    fileInput.addEventListener('change', async () => {
-      const f = fileInput.files && fileInput.files[0];
-      if (!f) return;
-      $('fileFingerprint').textContent = `Computing SHA-256 for ${f.name}...`;
-      const hex = await computeSha256(f);
-      $('fileFingerprint').textContent = `Selected: ${f.name} (${(f.size / 1024).toFixed(1)} KB) • SHA-256: ${hex.slice(0, 16)}...${hex.slice(-8)}`;
-    });
-
-    $('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      $('authError').classList.add('hidden');
-      try {
-        await api('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: $('loginEmail').value.trim(), password: $('loginPassword').value })
-        });
-        await bootstrap();
-      } catch (err) {
-        $('authError').textContent = err.message;
-        $('authError').classList.remove('hidden');
-      }
-    });
-
-    $('signupForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      $('authError').classList.add('hidden');
-      if ($('signupPassword').value !== $('signupConfirmPassword').value) {
-        $('authError').textContent = 'Passwords do not match.';
-        $('authError').classList.remove('hidden');
-        return;
-      }
-      try {
-        await api('/api/auth/signup', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: $('signupEmail').value.trim(), password: $('signupPassword').value })
-        });
-        await bootstrap();
-      } catch (err) {
-        $('authError').textContent = err.message;
-        $('authError').classList.remove('hidden');
-      }
-    });
-
-    $('logoutBtn').addEventListener('click', async () => {
-      await api('/api/auth/logout', { method: 'POST' });
-      state.user = null;
-      $('vaultSection').classList.add('hidden');
-      $('authSection').classList.remove('hidden');
-      showAuthView('login');
-    });
-
-    $('uploadForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const f = fileInput.files && fileInput.files[0];
-      if (!f) return;
-      const fd = new FormData();
-      fd.append('file', f);
-      try {
-        await api('/api/documents', { method: 'POST', body: fd });
-        fileInput.value = '';
-        $('fileFingerprint').textContent = 'Document uploaded privately. Ready for next file.';
-        setBanner('Uploaded securely and recorded in tamper-evident audit chain.', true);
-        await loadDocuments();
-      } catch (err) {
-        setBanner(err.message, false);
-      }
-    });
-
-    $('verifyChainBtn').addEventListener('click', async () => {
-      try {
-        const res = await api('/api/audit/verify');
-        setBanner(`Audit chain verified: ${res.entries_checked ?? res.count ?? 'all'} entries intact.`, true);
-      } catch (err) {
-        setBanner(err.message, false);
-      }
-    });
-
-    function openAuditDrawer(title, entries) {
-      $('auditDrawerTitle').textContent = title;
-      const list = $('auditList');
-      list.textContent = '';
-      if (!entries.length) {
-        const empty = document.createElement('div');
-        empty.className = 'doc-meta';
-        empty.textContent = 'No audit entries recorded yet.';
-        list.appendChild(empty);
-      } else {
-        entries.forEach((item, idx) => {
-          const card = document.createElement('div');
-          card.className = 'audit-node';
-          const top = document.createElement('div');
-          top.style.display = 'flex';
-          top.style.justifyContent = 'space-between';
-          const badge = document.createElement('span');
-          badge.className = 'badge badge-owner';
-          badge.textContent = item.action || 'EVENT';
-          const seq = document.createElement('span');
-          seq.className = 'doc-meta';
-          seq.textContent = `#${item.id ?? idx + 1}`;
-          top.append(badge, seq);
-
-          const desc = document.createElement('div');
-          desc.style.marginTop = '6px';
-          desc.textContent = `${item.actor_email || item.actor_id || 'user'} • ${item.created_at || ''}`;
-
-          const hash = document.createElement('div');
-          hash.className = 'hash-box';
-          hash.textContent = `prev: ${(item.prev_hash || '').slice(0, 14)}... → current: ${(item.entry_hash || '').slice(0, 14)}...`;
-
-          card.append(top, desc, hash);
-          list.appendChild(card);
-        });
-      }
-      $('auditBackdrop').classList.remove('hidden');
-      $('auditDrawer').classList.remove('hidden');
-    }
-
-    function closeAuditDrawer() {
-      $('auditBackdrop').classList.add('hidden');
-      $('auditDrawer').classList.add('hidden');
-    }
-    $('closeAuditBtn').addEventListener('click', closeAuditDrawer);
-    $('auditBackdrop').addEventListener('click', closeAuditDrawer);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeAuditDrawer();
-      if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
-        e.preventDefault();
-        $('searchInput').focus();
-      }
-    });
-
-    $('searchInput').addEventListener('input', (e) => {
-      state.search = e.target.value.toLowerCase();
-      renderDocs();
-    });
-
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.filter = btn.dataset.filter;
-        $('ownedSection').classList.toggle('hidden', state.filter === 'shared');
-        $('sharedSection').classList.toggle('hidden', state.filter === 'owned');
-      });
-    });
-
-    function renderDocs() {
-      const ownedEl = $('ownedDocsList');
-      const sharedEl = $('sharedDocsList');
-      ownedEl.textContent = '';
-      sharedEl.textContent = '';
-
-      const ownedFiltered = state.owned.filter((d) => (d.filename || '').toLowerCase().includes(state.search));
-      const sharedFiltered = state.shared.filter((d) => (d.filename || '').toLowerCase().includes(state.search));
-
-      let activeShares = 0;
-      ownedFiltered.forEach((doc) => {
-        const shares = doc.shares || [];
-        activeShares += shares.length;
-        const card = document.createElement('div');
-        card.className = 'doc-card';
-
-        const head = document.createElement('div');
-        head.className = 'doc-head';
-        const info = document.createElement('div');
-        const name = document.createElement('div');
-        name.className = 'doc-name';
-        name.textContent = doc.filename;
-        const meta = document.createElement('div');
-        meta.className = 'doc-meta';
-        meta.textContent = `${((doc.size_bytes || 0) / 1024).toFixed(1)} KB`;
-        info.append(name, meta);
-        const badge = document.createElement('span');
-        badge.className = 'badge badge-owner';
-        badge.textContent = 'OWNER';
-        head.append(info, badge);
-
-        const actions = document.createElement('div');
-        actions.className = 'doc-actions';
-        const viewBtn = document.createElement('button');
-        viewBtn.className = 'btn';
-        viewBtn.textContent = '👁 View';
-        viewBtn.onclick = () => window.open(`/api/documents/${doc.id}/view`, '_blank', 'noopener');
-
-        const dlBtn = document.createElement('button');
-        dlBtn.className = 'btn';
-        dlBtn.textContent = '⬇ Download';
-        dlBtn.onclick = () => { window.location.href = `/api/documents/${doc.id}/download`; };
-
-        const auditBtn = document.createElement('button');
-        auditBtn.className = 'btn';
-        auditBtn.textContent = '📜 Audit Trail';
-        auditBtn.onclick = async () => {
-          const data = await api(`/api/documents/${doc.id}/audit`);
-          openAuditDrawer(`Audit Trail — ${doc.filename}`, data.entries || data || []);
+        const add = (tag, attrs) => {
+          const node = document.createElementNS(SVG_NS, tag);
+          for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+          svg.appendChild(node);
         };
 
-        const delBtn = document.createElement('button');
-        delBtn.className = 'btn btn-danger';
-        delBtn.textContent = '🗑 Delete';
-        delBtn.onclick = async () => {
-          await api(`/api/documents/${doc.id}`, { method: 'DELETE' });
-          await loadDocuments();
-        };
-        actions.append(viewBtn, dlBtn, auditBtn, delBtn);
-
-        const shareForm = document.createElement('form');
-        shareForm.className = 'share-row';
-        const emailIn = document.createElement('input');
-        emailIn.className = 'share-input';
-        emailIn.type = 'email';
-        emailIn.placeholder = 'Colleague email';
-        emailIn.required = true;
-        const permSel = document.createElement('select');
-        permSel.className = 'share-select';
-        permSel.innerHTML = '<option value="view">view</option><option value="download">download</option>';
-        const shareBtn = document.createElement('button');
-        shareBtn.className = 'btn btn-primary';
-        shareBtn.type = 'submit';
-        shareBtn.textContent = 'Share';
-        shareForm.append(emailIn, permSel, shareBtn);
-        shareForm.onsubmit = async (ev) => {
-          ev.preventDefault();
-          try {
-            await api(`/api/documents/${doc.id}/share`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email: emailIn.value.trim(), permission: permSel.value })
-            });
-            setBanner(`Shared ${doc.filename} with ${emailIn.value.trim()} (${permSel.value}).`, true);
-            await loadDocuments();
-          } catch (err) { setBanner(err.message, false); }
-        };
-
-        card.append(head, actions, shareForm);
-
-        if (!shares.length) {
-          const priv = document.createElement('div');
-          priv.className = 'doc-meta';
-          priv.textContent = '🔒 Private — not shared with anyone';
-          card.appendChild(priv);
+        if (kind === "eye") {
+          add("path", { d: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" });
+          add("circle", { cx: "12", cy: "12", r: "3" });
+        } else if (kind === "eye-off") {
+          add("path", { d: "M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" });
+          add("path", { d: "M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" });
+          add("line", { x1: "1", y1: "1", x2: "23", y2: "23" });
+        } else if (kind === "download") {
+          add("path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" });
+          add("polyline", { points: "7 10 12 15 17 10" });
+          add("line", { x1: "12", y1: "15", x2: "12", y2: "3" });
         } else {
-          shares.forEach((s) => {
-            const chip = document.createElement('div');
-            chip.className = 'recipient-chip';
-            const lbl = document.createElement('span');
-            lbl.textContent = `${s.user_email || s.email} [${(s.permission || '').toUpperCase()}]`;
-            const rev = document.createElement('button');
-            rev.className = 'btn btn-danger';
-            rev.textContent = 'Revoke';
-            rev.onclick = async () => {
-              await api(`/api/documents/${doc.id}/share/${s.user_id}`, { method: 'DELETE' });
-              setBanner(`Revoked access for ${s.user_email || s.email}.`, true);
-              await loadDocuments();
-            };
-            chip.append(lbl, rev);
-            card.appendChild(chip);
+          add("path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" });
+          add("polyline", { points: "14 2 14 8 20 8" });
+          add("line", { x1: "9", y1: "15", x2: "15", y2: "15" });
+        }
+        return svg;
+      }
+
+      function initPasswordToggles() {
+        const toggles = document.querySelectorAll(".pw-toggle-btn");
+        for (const btn of toggles) {
+          const targetId = btn.getAttribute("data-toggle-target");
+          const input = document.getElementById(targetId);
+          if (!input) continue;
+
+          const renderToggle = (revealed) => {
+            const label = document.createElement("span");
+            label.textContent = revealed ? "Hide" : "Show";
+            btn.setAttribute("aria-label", revealed ? "Hide password" : "Show password");
+            btn.setAttribute("aria-pressed", String(revealed));
+            btn.replaceChildren(createSvgIcon(revealed ? "eye-off" : "eye"), label);
+          };
+
+          renderToggle(false);
+          btn.addEventListener("click", () => {
+            const reveal = input.type === "password";
+            input.type = reveal ? "text" : "password";
+            renderToggle(reveal);
           });
         }
-        ownedEl.appendChild(card);
-      });
-
-      sharedFiltered.forEach((doc) => {
-        const card = document.createElement('div');
-        card.className = 'doc-card';
-        const perm = (doc.permission || 'view').toLowerCase();
-        const head = document.createElement('div');
-        head.className = 'doc-head';
-        const info = document.createElement('div');
-        const name = document.createElement('div');
-        name.className = 'doc-name';
-        name.textContent = doc.filename;
-        const meta = document.createElement('div');
-        meta.className = 'doc-meta';
-        meta.textContent = `From ${doc.owner_email || 'owner'}`;
-        info.append(name, meta);
-        const badge = document.createElement('span');
-        badge.className = `badge ${perm === 'download' ? 'badge-download' : 'badge-view'}`;
-        badge.textContent = perm === 'download' ? 'DOWNLOAD' : 'VIEW ONLY';
-        head.append(info, badge);
-
-        const actions = document.createElement('div');
-        actions.className = 'doc-actions';
-        const viewBtn = document.createElement('button');
-        viewBtn.className = 'btn';
-        viewBtn.textContent = '👁 View';
-        viewBtn.onclick = () => window.open(`/api/documents/${doc.id}/view`, '_blank', 'noopener');
-        actions.appendChild(viewBtn);
-
-        if (perm === 'download') {
-          const dlBtn = document.createElement('button');
-          dlBtn.className = 'btn btn-primary';
-          dlBtn.textContent = '⬇ Download';
-          dlBtn.onclick = () => { window.location.href = `/api/documents/${doc.id}/download`; };
-          actions.appendChild(dlBtn);
-        }
-        card.append(head, actions);
-        sharedEl.appendChild(card);
-      });
-
-      $('vaultSummaryBar').textContent =
-        `${state.owned.length} Owned Documents • ${state.shared.length} Shared With Me • ${activeShares} Active Shares`;
-    }
-
-    async function loadDocuments() {
-      const data = await api('/api/documents');
-      state.owned = data.owned || [];
-      state.shared = data.shared || [];
-      renderDocs();
-    }
-
-    async function bootstrap() {
-      try {
-        const me = await api('/api/auth/me');
-        state.user = me.user || me;
-        $('currentUserEmail').textContent = state.user.email;
-        $('currentUserRole').textContent = `ROLE: ${(state.user.role || 'user').toUpperCase()}`;
-        $('authSection').classList.add('hidden');
-        $('vaultSection').classList.remove('hidden');
-        await loadDocuments();
-      } catch (_) {
-        state.user = null;
-        $('vaultSection').classList.add('hidden');
-        $('authSection').classList.remove('hidden');
-        showAuthView(window.location.pathname === '/signup' ? 'signup' : 'login');
       }
-    }
 
-    bootstrap();
+      function computeInitials(email) {
+        const local = String(email || "").split("@")[0].trim();
+        const parts = local.split(/[._-]+/).filter(Boolean);
+        if (parts.length >= 2) {
+          return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+        return (local.slice(0, 2) || "VG").toUpperCase();
+      }
+
+      function showBanner(target, message, kind = "info") {
+        target.textContent = message;
+        target.className = `banner show ${kind}`;
+      }
+
+      function hideBanner(target) {
+        target.textContent = "";
+        target.className = "banner";
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function formatDate(iso) {
+        try {
+          return new Date(iso).toLocaleString();
+        } catch (_) {
+          return iso;
+        }
+      }
+
+      function shortHash(hash) {
+        if (!hash || hash === "GENESIS") return "GENESIS";
+        return hash.length > 16 ? `${hash.slice(0, 10)}...${hash.slice(-6)}` : hash;
+      }
+
+      async function copyText(text, buttonEl) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          }
+          if (buttonEl) {
+            const prev = buttonEl.textContent;
+            buttonEl.textContent = "Copied";
+            setTimeout(() => { buttonEl.textContent = prev; }, 1200);
+          }
+        } catch (_) {}
+      }
+
+      function applyAuthView(view) {
+        state.authView = view === "signup" ? "signup" : "login";
+        if (state.authView === "signup") {
+          el.loginCard.classList.add("hidden");
+          el.signupCard.classList.remove("hidden");
+          document.title = "Create Account — VaultGuard";
+        } else {
+          el.signupCard.classList.add("hidden");
+          el.loginCard.classList.remove("hidden");
+          document.title = "Sign In — VaultGuard";
+        }
+      }
+
+      function navigateAuthView(path, { replace = false, clearBanner = true } = {}) {
+        const normalized = path === "/signup" ? "/signup" : "/login";
+        if (window.location.pathname !== normalized) {
+          const method = replace ? "replaceState" : "pushState";
+          window.history[method]({ authView: normalized }, "", normalized);
+        }
+        if (clearBanner) {
+          hideBanner(el.authStatusBanner);
+        }
+        applyAuthView(normalized === "/signup" ? "signup" : "login");
+      }
+
+      async function apiFetch(url, options = {}) {
+        const resp = await fetch(url, {
+          credentials: "same-origin",
+          ...options,
+        });
+        let data = null;
+        const contentType = resp.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+          data = await resp.json();
+        }
+        if (!resp.ok) {
+          const detail = data && data.detail
+            ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail))
+            : `Request failed (${resp.status})`;
+          const err = new Error(detail);
+          err.status = resp.status;
+          throw err;
+        }
+        return data;
+      }
+
+      function clearDropzonePreview() {
+        state.droppedFile = null;
+        el.fileFingerprintPreview.className = "fingerprint-box hidden";
+        el.fileFingerprintPreview.replaceChildren();
+      }
+
+      async function computeSha256Hex(file) {
+        if (!window.crypto || !window.crypto.subtle) {
+          return null;
+        }
+        const buffer = await file.arrayBuffer();
+        const digest = await window.crypto.subtle.digest("SHA-256", buffer);
+        const bytes = new Uint8Array(digest);
+        return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      async function inspectSelectedFile(file) {
+        if (!file) {
+          clearDropzonePreview();
+          return;
+        }
+
+        if (!el.docTitle.value.trim()) {
+          el.docTitle.value = file.name.replace(/\.[^.]+$/, "") || file.name;
+        }
+
+        const isOversize = file.size > MAX_CLIENT_BYTES;
+        el.fileFingerprintPreview.className = `fingerprint-box${isOversize ? " oversize" : ""}`;
+        el.fileFingerprintPreview.replaceChildren();
+
+        const metaWrap = document.createElement("div");
+        metaWrap.className = "fingerprint-meta";
+
+        const nameStrong = document.createElement("strong");
+        nameStrong.textContent = file.name;
+        metaWrap.appendChild(nameStrong);
+
+        const sizePill = document.createElement("span");
+        sizePill.className = `pill ${isOversize ? "pill-danger" : "pill-indigo"}`;
+        sizePill.textContent = isOversize
+          ? `${formatBytes(file.size)} (exceeds 5 MiB limit)`
+          : formatBytes(file.size);
+        metaWrap.appendChild(sizePill);
+
+        const hashWrap = document.createElement("div");
+        hashWrap.className = "fingerprint-hash";
+        const hashLabel = document.createElement("span");
+        hashLabel.className = "mono";
+        hashLabel.textContent = "Computing SHA-256...";
+        hashWrap.appendChild(hashLabel);
+
+        el.fileFingerprintPreview.appendChild(metaWrap);
+        el.fileFingerprintPreview.appendChild(hashWrap);
+
+        try {
+          const hex = await computeSha256Hex(file);
+          if (!hex) {
+            hashLabel.textContent = "SHA-256 preview unavailable in this browser context";
+            return;
+          }
+          hashLabel.textContent = `SHA-256: ${hex.slice(0, 14)}...${hex.slice(-10)}`;
+          hashLabel.title = hex;
+
+          const copyBtn = makeButton("Copy", "btn-secondary btn-xs", () => copyText(hex, copyBtn));
+          hashWrap.appendChild(copyBtn);
+        } catch (_) {
+          hashLabel.textContent = "Could not compute client SHA-256";
+        }
+      }
+
+      function applyScopeVisibility() {
+        const scope = state.scopeFilter;
+        el.ownedSection.classList.toggle("hidden", scope === "shared");
+        el.sharedSection.classList.toggle("hidden", scope === "owned");
+
+        const tabs = document.querySelectorAll(".scope-tab");
+        for (const tab of tabs) {
+          const isActive = tab.getAttribute("data-scope") === scope;
+          tab.classList.toggle("active", isActive);
+          tab.setAttribute("aria-selected", String(isActive));
+        }
+      }
+
+      function setActiveSidebarNav(navKey) {
+        for (const item of document.querySelectorAll(".nav-item")) {
+          item.classList.toggle("active", item.getAttribute("data-nav") === navKey);
+        }
+      }
+
+      function closeMobileSidebar() {
+        el.vaultSidebar.classList.remove("open");
+        el.sidebarBackdrop.classList.add("hidden");
+      }
+
+      function setAuthenticatedUser(user, { routeMode = "auto" } = {}) {
+        state.user = user;
+        if (user) {
+          el.authSection.classList.add("hidden");
+          el.vaultSection.classList.remove("hidden");
+          el.currentUserEmail.textContent = user.email;
+          el.currentUserRole.textContent = `role: ${user.role}`;
+          el.userInitialsBadge.textContent = computeInitials(user.email);
+          el.userInitialsBadge.title = user.email;
+          el.welcomeHeading.textContent = `Welcome back, ${user.email.split("@")[0]}`;
+          el.statAuditStatus.textContent = "ACTIVE";
+          el.statAuditStatus.className = "kpi-value status-ok";
+          el.statAuditFoot.textContent = "GENESIS hash linked";
+          document.title = "VaultGuard — Zero-Trust Cryptographic Vault";
+          applyScopeVisibility();
+          setActiveSidebarNav("overview");
+          if (window.location.pathname === "/login" || window.location.pathname === "/signup") {
+            window.history.replaceState({ view: "vault" }, "", "/");
+          }
+        } else {
+          closeMobileSidebar();
+          el.vaultSection.classList.add("hidden");
+          el.authSection.classList.remove("hidden");
+          state.ownedDocs = [];
+          state.sharedDocs = [];
+          state.searchQuery = "";
+          state.scopeFilter = "all";
+          el.docSearchInput.value = "";
+          el.clearSearchBtn.classList.add("hidden");
+          clearDropzonePreview();
+          el.ownedDocsList.replaceChildren();
+          el.sharedDocsList.replaceChildren();
+          hideBanner(el.statusBanner);
+          hideBanner(el.auditVerifyBanner);
+
+          if (routeMode === "login") {
+            navigateAuthView("/login", { clearBanner: false });
+          } else {
+            const targetPath = window.location.pathname === "/signup" ? "/signup" : "/login";
+            applyAuthView(targetPath === "/signup" ? "signup" : "login");
+          }
+        }
+      }
+
+      function makeButton(label, className, onClick, disabled = false) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = className;
+        btn.textContent = label;
+        btn.disabled = disabled;
+        btn.addEventListener("click", onClick);
+        return btn;
+      }
+
+      function makePermissionPill(permission) {
+        const isDownload = permission === "download";
+        const span = document.createElement("span");
+        span.className = `pill ${isDownload ? "pill-download" : "pill-view"}`;
+        span.appendChild(createSvgIcon(isDownload ? "download" : "eye"));
+        const text = document.createElement("span");
+        text.textContent = isDownload ? "DOWNLOAD" : "VIEW ONLY";
+        span.appendChild(text);
+        return span;
+      }
+
+      function makeActionPill(action) {
+        const raw = String(action || "").toLowerCase();
+        const label = raw.startsWith("auth.") ? raw.slice(5).toUpperCase() : raw.toUpperCase();
+        const span = document.createElement("span");
+        let cls = "pill pill-action";
+        if (label === "UPLOAD" || label === "DOWNLOAD") cls += " pill-download";
+        else if (label === "VIEW" || label === "SHARE") cls += " pill-view";
+        else if (label === "REVOKE" || label === "DELETE" || label === "LOGIN_FAILED") cls += " pill-danger";
+        else if (label === "LOGIN" || label === "SIGNUP" || label === "LOGOUT") cls += " pill-indigo";
+        span.className = cls;
+        span.textContent = label;
+        return span;
+      }
+
+      function makeEmptyState(message) {
+        const box = document.createElement("div");
+        box.className = "empty-state-box";
+        box.appendChild(createSvgIcon("empty"));
+        const p = document.createElement("p");
+        p.className = "empty-state";
+        p.textContent = message;
+        box.appendChild(p);
+        return box;
+      }
+
+      function updateDashboardStats(owned, sharedDocs) {
+        const outgoingCount = owned.reduce((sum, d) => sum + (d.shares ? d.shares.length : 0), 0);
+        el.statOwnedCount.textContent = String(owned.length);
+        el.statSharedCount.textContent = String(sharedDocs.length);
+        el.statOutgoingShares.textContent = String(outgoingCount);
+      }
+
+      function filterOwnedDocs(docs, query) {
+        if (!query) return docs;
+        return docs.filter((doc) => {
+          const baseMatch =
+            doc.title.toLowerCase().includes(query) ||
+            doc.file_name.toLowerCase().includes(query) ||
+            doc.mime_type.toLowerCase().includes(query);
+          const shareMatch = (doc.shares || []).some((s) =>
+            s.grantee_email.toLowerCase().includes(query)
+          );
+          return baseMatch || shareMatch;
+        });
+      }
+
+      function filterSharedDocs(docs, query) {
+        if (!query) return docs;
+        return docs.filter(
+          (doc) =>
+            doc.title.toLowerCase().includes(query) ||
+            doc.file_name.toLowerCase().includes(query) ||
+            doc.mime_type.toLowerCase().includes(query) ||
+            doc.owner_email.toLowerCase().includes(query)
+        );
+      }
+
+      function renderOwnedDocuments(owned) {
+        const filtered = filterOwnedDocs(owned, state.searchQuery);
+        el.ownedCountPill.textContent = state.searchQuery
+          ? `${filtered.length} / ${owned.length} files`
+          : `${owned.length} ${owned.length === 1 ? "file" : "files"}`;
+
+        el.ownedDocsList.replaceChildren();
+        if (!filtered.length) {
+          el.ownedDocsList.appendChild(
+            makeEmptyState(
+              state.searchQuery
+                ? `No owned documents match "${state.searchQuery}".`
+                : "No uploaded documents yet. Drop a file above to store it privately."
+            )
+          );
+          return;
+        }
+
+        for (const doc of filtered) {
+          const card = document.createElement("article");
+          card.className = "doc-card";
+
+          const header = document.createElement("div");
+          header.className = "doc-header";
+
+          const titleWrap = document.createElement("div");
+          const h3 = document.createElement("h3");
+          h3.className = "doc-title";
+          h3.textContent = doc.title;
+
+          const meta = document.createElement("div");
+          meta.className = "doc-meta";
+          meta.textContent = `${doc.file_name} • ${doc.mime_type} • ${formatBytes(doc.file_size)} • ${formatDate(doc.created_at)}`;
+
+          titleWrap.appendChild(h3);
+          titleWrap.appendChild(meta);
+          header.appendChild(titleWrap);
+
+          const ownerBadge = document.createElement("span");
+          ownerBadge.className = "pill pill-owner";
+          ownerBadge.textContent = "OWNER";
+          header.appendChild(ownerBadge);
+
+          card.appendChild(header);
+
+          const actions = document.createElement("div");
+          actions.className = "btn-row";
+          actions.appendChild(
+            makeButton("View", "btn-secondary btn-sm", () => openPreview(doc))
+          );
+          actions.appendChild(
+            makeButton("Download", "btn-secondary btn-sm", () => downloadDocument(doc))
+          );
+          actions.appendChild(
+            makeButton("Audit Trail", "btn-secondary btn-sm", () => openAuditTrail(doc))
+          );
+          actions.appendChild(
+            makeButton("Delete", "btn-danger btn-sm", () => handleDeleteDocument(doc))
+          );
+          card.appendChild(actions);
+
+          const sharesBox = document.createElement("div");
+          sharesBox.className = "shares-box";
+
+          const shareForm = document.createElement("form");
+          shareForm.className = "inline-form";
+
+          const emailInput = document.createElement("input");
+          emailInput.type = "email";
+          emailInput.required = true;
+          emailInput.placeholder = "Share with colleague email";
+
+          const permSelect = document.createElement("select");
+          for (const [val, label] of [["view", "VIEW ONLY"], ["download", "DOWNLOAD"]]) {
+            const opt = document.createElement("option");
+            opt.value = val;
+            opt.textContent = label;
+            permSelect.appendChild(opt);
+          }
+
+          const shareBtn = document.createElement("button");
+          shareBtn.type = "submit";
+          shareBtn.className = "btn-primary btn-sm";
+          shareBtn.textContent = "Share";
+
+          shareForm.appendChild(emailInput);
+          shareForm.appendChild(permSelect);
+          shareForm.appendChild(shareBtn);
+
+          const hintDiv = document.createElement("div");
+          hintDiv.className = "share-hint";
+          hintDiv.textContent = SHARE_EXPLANATIONS[permSelect.value];
+          permSelect.addEventListener("change", () => {
+            hintDiv.textContent = SHARE_EXPLANATIONS[permSelect.value] || "";
+          });
+
+          shareForm.addEventListener("submit", async (evt) => {
+            evt.preventDefault();
+            try {
+              await apiFetch(`/api/documents/${encodeURIComponent(doc.id)}/shares`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  grantee_email: emailInput.value.trim(),
+                  permission: permSelect.value,
+                }),
+              });
+              showBanner(el.statusBanner, `Shared "${doc.title}" with ${emailInput.value.trim()} (${permSelect.value.toUpperCase()}).`, "success");
+              await loadDocuments();
+            } catch (err) {
+              showBanner(el.statusBanner, err.message, "error");
+            }
+          });
+          sharesBox.appendChild(shareForm);
+          sharesBox.appendChild(hintDiv);
+
+          if (doc.shares.length) {
+            const chipList = document.createElement("div");
+            chipList.className = "chip-list";
+            for (const share of doc.shares) {
+              const row = document.createElement("div");
+              row.className = "share-chip";
+
+              const left = document.createElement("div");
+              left.className = "share-left";
+              const emailSpan = document.createElement("span");
+              emailSpan.textContent = share.grantee_email;
+              left.appendChild(emailSpan);
+              left.appendChild(makePermissionPill(share.permission));
+
+              const revokeBtn = makeButton("Revoke", "btn-danger btn-sm", async () => {
+                try {
+                  await apiFetch(
+                    `/api/documents/${encodeURIComponent(doc.id)}/shares/${encodeURIComponent(share.grantee_id)}`,
+                    { method: "DELETE" }
+                  );
+                  showBanner(el.statusBanner, `Revoked access for ${share.grantee_email}.`, "success");
+                  await loadDocuments();
+                } catch (err) {
+                  showBanner(el.statusBanner, err.message, "error");
+                }
+              });
+
+              row.appendChild(left);
+              row.appendChild(revokeBtn);
+              chipList.appendChild(row);
+            }
+            sharesBox.appendChild(chipList);
+          } else {
+            const noShares = document.createElement("div");
+            noShares.className = "doc-meta";
+            noShares.textContent = "Private — not shared with anyone";
+            sharesBox.appendChild(noShares);
+          }
+
+          card.appendChild(sharesBox);
+          el.ownedDocsList.appendChild(card);
+        }
+      }
+
+      function renderSharedDocuments(sharedDocs) {
+        const filtered = filterSharedDocs(sharedDocs, state.searchQuery);
+        el.sharedCountPill.textContent = state.searchQuery
+          ? `${filtered.length} / ${sharedDocs.length} files`
+          : `${sharedDocs.length} ${sharedDocs.length === 1 ? "file" : "files"}`;
+
+        el.sharedDocsList.replaceChildren();
+        if (!filtered.length) {
+          el.sharedDocsList.appendChild(
+            makeEmptyState(
+              state.searchQuery
+                ? `No shared documents match "${state.searchQuery}".`
+                : "No documents have been shared with you yet."
+            )
+          );
+          return;
+        }
+
+        for (const doc of filtered) {
+          const card = document.createElement("article");
+          card.className = "doc-card";
+
+          const header = document.createElement("div");
+          header.className = "doc-header";
+
+          const titleWrap = document.createElement("div");
+          const h3 = document.createElement("h3");
+          h3.className = "doc-title";
+          h3.textContent = doc.title;
+
+          const meta = document.createElement("div");
+          meta.className = "doc-meta";
+          meta.textContent = `From ${doc.owner_email} • ${doc.file_name} • ${formatBytes(doc.file_size)}`;
+
+          titleWrap.appendChild(h3);
+          titleWrap.appendChild(meta);
+          header.appendChild(titleWrap);
+          header.appendChild(makePermissionPill(doc.permission));
+          card.appendChild(header);
+
+          const actions = document.createElement("div");
+          actions.className = "btn-row";
+          actions.appendChild(
+            makeButton("View", "btn-secondary btn-sm", () => openPreview(doc))
+          );
+
+          if (doc.permission === "download") {
+            actions.appendChild(
+              makeButton("Download", "btn-primary btn-sm", () => downloadDocument(doc))
+            );
+          } else {
+            const disabledDownload = makeButton("Download Locked", "btn-secondary btn-sm", () => {}, true);
+            disabledDownload.title = "View-only share: download is disabled in UI and enforced as 403 on the server.";
+            actions.appendChild(disabledDownload);
+          }
+
+          card.appendChild(actions);
+          el.sharedDocsList.appendChild(card);
+        }
+      }
+
+      function renderFilteredLists() {
+        applyScopeVisibility();
+        renderOwnedDocuments(state.ownedDocs);
+        renderSharedDocuments(state.sharedDocs);
+      }
+
+      async function loadDocuments() {
+        try {
+          const data = await apiFetch("/api/documents");
+          state.ownedDocs = data.owned || [];
+          state.sharedDocs = data.shared_with_me || [];
+          updateDashboardStats(state.ownedDocs, state.sharedDocs);
+          renderFilteredLists();
+        } catch (err) {
+          if (err.status === 401) {
+            setAuthenticatedUser(null, { routeMode: "login" });
+            showBanner(el.authStatusBanner, err.message, "error");
+            return;
+          }
+          showBanner(el.statusBanner, err.message, "error");
+        }
+      }
+
+      function closePreviewModal() {
+        el.previewModal.classList.remove("open");
+        el.previewModalBody.replaceChildren();
+        if (state.activeBlobUrl) {
+          URL.revokeObjectURL(state.activeBlobUrl);
+          state.activeBlobUrl = null;
+        }
+      }
+
+      async function openPreview(doc) {
+        closePreviewModal();
+        el.previewModalTitle.textContent = `Preview: ${doc.title} (${doc.file_name})`;
+        const loading = document.createElement("p");
+        loading.className = "empty-state";
+        loading.textContent = "Loading content securely from PostgreSQL...";
+        el.previewModalBody.appendChild(loading);
+        el.previewModal.classList.add("open");
+
+        try {
+          const resp = await fetch(`/api/documents/${encodeURIComponent(doc.id)}/content?mode=view`, {
+            credentials: "same-origin",
+          });
+          if (!resp.ok) {
+            let msg = `Failed to load document (${resp.status})`;
+            try {
+              const errBody = await resp.json();
+              if (errBody && errBody.detail) msg = errBody.detail;
+            } catch (_) {}
+            throw new Error(msg);
+          }
+
+          const contentType = (resp.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+          el.previewModalBody.replaceChildren();
+
+          if (contentType.startsWith("text/")) {
+            const text = await resp.text();
+            const pre = document.createElement("pre");
+            pre.className = "preview-text";
+            pre.textContent = text;
+            el.previewModalBody.appendChild(pre);
+          } else if (contentType.startsWith("image/")) {
+            const blob = await resp.blob();
+            state.activeBlobUrl = URL.createObjectURL(blob);
+            const img = document.createElement("img");
+            img.className = "preview-image";
+            img.src = state.activeBlobUrl;
+            img.alt = doc.title;
+            el.previewModalBody.appendChild(img);
+          } else if (contentType === "application/pdf") {
+            const blob = await resp.blob();
+            state.activeBlobUrl = URL.createObjectURL(blob);
+            const frame = document.createElement("iframe");
+            frame.className = "preview-frame";
+            frame.src = state.activeBlobUrl;
+            frame.title = doc.title;
+            el.previewModalBody.appendChild(frame);
+          } else {
+            const notice = document.createElement("p");
+            notice.className = "empty-state";
+            notice.textContent = `Inline active preview is disabled for "${doc.mime_type}" (served safely as ${contentType || "application/octet-stream"}). Use Download if permitted.`;
+            el.previewModalBody.appendChild(notice);
+          }
+        } catch (err) {
+          closePreviewModal();
+          showBanner(el.statusBanner, err.message, "error");
+        }
+      }
+
+      async function downloadDocument(doc) {
+        try {
+          const resp = await fetch(`/api/documents/${encodeURIComponent(doc.id)}/content?mode=download`, {
+            credentials: "same-origin",
+          });
+          if (!resp.ok) {
+            let msg = `Download denied (${resp.status})`;
+            try {
+              const errBody = await resp.json();
+              if (errBody && errBody.detail) msg = errBody.detail;
+            } catch (_) {}
+            throw new Error(msg);
+          }
+          const blob = await resp.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = doc.file_name || "document.bin";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          showBanner(el.statusBanner, err.message, "error");
+        }
+      }
+
+      async function handleDeleteDocument(doc) {
+        try {
+          await apiFetch(`/api/documents/${encodeURIComponent(doc.id)}`, { method: "DELETE" });
+          showBanner(el.statusBanner, `Deleted "${doc.title}".`, "success");
+          await loadDocuments();
+        } catch (err) {
+          showBanner(el.statusBanner, err.message, "error");
+        }
+      }
+
+      function closeAuditModal() {
+        el.auditModal.classList.remove("open");
+        el.auditModalBody.replaceChildren();
+        el.drawerVerifyStatus.textContent = "Cryptographic chain verification across all audit rows";
+      }
+
+      function renderAuditChainIntoDrawer(entries, labelText) {
+        el.auditModalBody.replaceChildren();
+        if (!entries.length) {
+          el.auditModalBody.appendChild(
+            makeEmptyState("No audit entries found for this document.")
+          );
+          return;
+        }
+
+        const summaryBar = document.createElement("div");
+        summaryBar.className = "audit-summary-bar";
+        const countSpan = document.createElement("span");
+        countSpan.textContent = labelText || `${entries.length} linked cryptographic ${entries.length === 1 ? "entry" : "entries"}`;
+        const chainBadge = document.createElement("span");
+        chainBadge.className = "pill pill-indigo";
+        chainBadge.textContent = "SHA-256 Vertical Hash Chain";
+        summaryBar.appendChild(countSpan);
+        summaryBar.appendChild(chainBadge);
+        el.auditModalBody.appendChild(summaryBar);
+
+        const timeline = document.createElement("div");
+        timeline.className = "chain-timeline";
+
+        for (const entry of entries) {
+          const node = document.createElement("article");
+          node.className = "chain-node";
+
+          const head = document.createElement("div");
+          head.className = "chain-node-head";
+
+          const left = document.createElement("div");
+          left.className = "chain-node-left";
+
+          const seq = document.createElement("span");
+          seq.className = "seq-badge";
+          seq.textContent = `#${entry.id}`;
+
+          left.appendChild(seq);
+          left.appendChild(makeActionPill(entry.action));
+
+          const actorSpan = document.createElement("span");
+          actorSpan.className = "chain-node-meta";
+          actorSpan.textContent = entry.actor_email;
+          left.appendChild(actorSpan);
+
+          const timeSpan = document.createElement("span");
+          timeSpan.className = "chain-node-meta";
+          timeSpan.textContent = formatDate(entry.created_at);
+
+          head.appendChild(left);
+          head.appendChild(timeSpan);
+          node.appendChild(head);
+
+          if (entry.details && Object.keys(entry.details).length > 0) {
+            const detailsLine = document.createElement("div");
+            detailsLine.className = "chain-node-meta mono";
+            detailsLine.textContent = `details: ${JSON.stringify(entry.details)}`;
+            node.appendChild(detailsLine);
+          }
+
+          const hashBox = document.createElement("div");
+          hashBox.className = "hash-link-box";
+
+          const hashText = document.createElement("div");
+          hashText.className = "hash-link-text mono";
+
+          const prevLabel = document.createElement("span");
+          prevLabel.title = `prev_hash: ${entry.prev_hash}`;
+          prevLabel.textContent = `prev: ${shortHash(entry.prev_hash)}`;
+
+          const arrow = document.createElement("span");
+          arrow.className = "chain-arrow";
+          arrow.textContent = "->";
+
+          const currLabel = document.createElement("span");
+          currLabel.className = "hash-current";
+          currLabel.title = `entry_hash: ${entry.entry_hash}`;
+          currLabel.textContent = `current: ${shortHash(entry.entry_hash)}`;
+
+          hashText.appendChild(prevLabel);
+          hashText.appendChild(arrow);
+          hashText.appendChild(currLabel);
+
+          const copyBtn = makeButton("Copy Hash", "btn-secondary btn-xs", () =>
+            copyText(entry.entry_hash, copyBtn)
+          );
+          copyBtn.title = "Copy full SHA-256 entry_hash";
+
+          hashBox.appendChild(hashText);
+          hashBox.appendChild(copyBtn);
+          node.appendChild(hashBox);
+
+          timeline.appendChild(node);
+        }
+
+        el.auditModalBody.appendChild(timeline);
+      }
+
+      async function openAuditTrail(doc) {
+        closeAuditModal();
+        el.auditModalTitle.textContent = `Audit Trail: ${doc.title}`;
+        const loading = document.createElement("p");
+        loading.className = "empty-state";
+        loading.textContent = "Loading chronological SHA-256 hash chain...";
+        el.auditModalBody.appendChild(loading);
+        el.auditModal.classList.add("open");
+
+        try {
+          const entries = await apiFetch(`/api/audit/documents/${encodeURIComponent(doc.id)}`);
+          renderAuditChainIntoDrawer(entries);
+        } catch (err) {
+          closeAuditModal();
+          showBanner(el.statusBanner, err.message, "error");
+        }
+      }
+
+      async function openPrimaryAuditOrVerify() {
+        if (state.ownedDocs.length > 0) {
+          await openAuditTrail(state.ownedDocs[0]);
+          return;
+        }
+        closeAuditModal();
+        el.auditModalTitle.textContent = "Audit Chain Verification";
+        el.auditModalBody.replaceChildren(
+          makeEmptyState("Upload a document to inspect per-document hash entries, or verify the global audit chain below.")
+        );
+        el.auditModal.classList.add("open");
+        await verifyAuditChain(true);
+      }
+
+      async function verifyAuditChain(fromDrawer = false) {
+        try {
+          const res = await apiFetch("/api/audit/verify");
+          if (res.valid) {
+            const msg = `SHA-256 Chain Verified: GENESIS -> HEAD intact (${res.total_entries} entries verified).`;
+            el.statAuditStatus.textContent = "VERIFIED";
+            el.statAuditStatus.className = "kpi-value status-ok";
+            el.statAuditFoot.textContent = `${res.total_entries} entries intact`;
+            showBanner(el.auditVerifyBanner, msg, "success");
+            if (fromDrawer) el.drawerVerifyStatus.textContent = msg;
+          } else {
+            const msg = `Audit Chain TAMPER DETECTED at entry #${res.broken_entry_id} (${res.total_entries} total entries).`;
+            el.statAuditStatus.textContent = "TAMPERED";
+            el.statAuditStatus.className = "kpi-value status-bad";
+            el.statAuditFoot.textContent = `Broken at #${res.broken_entry_id}`;
+            showBanner(el.auditVerifyBanner, msg, "error");
+            if (fromDrawer) el.drawerVerifyStatus.textContent = msg;
+          }
+        } catch (err) {
+          showBanner(el.auditVerifyBanner, err.message, "error");
+          if (fromDrawer) el.drawerVerifyStatus.textContent = err.message;
+        }
+      }
+
+      async function performLogout() {
+        try {
+          await apiFetch("/api/auth/logout", { method: "POST" });
+        } catch (_) {}
+        setAuthenticatedUser(null, { routeMode: "login" });
+        showBanner(el.authStatusBanner, "You have been signed out.", "info");
+      }
+
+      el.goToSignupBtn.addEventListener("click", () => navigateAuthView("/signup"));
+      el.goToLoginBtn.addEventListener("click", () => navigateAuthView("/login"));
+
+      window.addEventListener("popstate", () => {
+        if (!state.user) {
+          applyAuthView(window.location.pathname === "/signup" ? "signup" : "login");
+          hideBanner(el.authStatusBanner);
+        }
+      });
+
+      el.loginForm.addEventListener("submit", async (evt) => {
+        evt.preventDefault();
+        hideBanner(el.authStatusBanner);
+        el.loginSubmitBtn.disabled = true;
+        try {
+          const user = await apiFetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: document.getElementById("loginEmail").value.trim(),
+              password: document.getElementById("loginPassword").value,
+            }),
+          });
+          el.loginForm.reset();
+          setAuthenticatedUser(user);
+          showBanner(el.statusBanner, `Signed in as ${user.email}.`, "success");
+          await loadDocuments();
+        } catch (err) {
+          showBanner(el.authStatusBanner, err.message, "error");
+        } finally {
+          el.loginSubmitBtn.disabled = false;
+        }
+      });
+
+      el.signupForm.addEventListener("submit", async (evt) => {
+        evt.preventDefault();
+        hideBanner(el.authStatusBanner);
+
+        const email = document.getElementById("signupEmail").value.trim();
+        const password = document.getElementById("signupPassword").value;
+        const confirmInput = document.getElementById("signupConfirmPassword");
+
+        if (password !== confirmInput.value) {
+          showBanner(el.authStatusBanner, "Passwords do not match.", "error");
+          confirmInput.focus();
+          return;
+        }
+
+        el.signupSubmitBtn.disabled = true;
+        try {
+          const user = await apiFetch("/api/auth/signup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          el.signupForm.reset();
+          setAuthenticatedUser(user);
+          showBanner(el.statusBanner, `Account created and signed in as ${user.email}.`, "success");
+          await loadDocuments();
+        } catch (err) {
+          showBanner(el.authStatusBanner, err.message, "error");
+        } finally {
+          el.signupSubmitBtn.disabled = false;
+        }
+      });
+
+      el.docFile.addEventListener("change", () => {
+        state.droppedFile = null;
+        const selected = el.docFile.files && el.docFile.files[0];
+        inspectSelectedFile(selected);
+      });
+
+      el.vaultDropzone.addEventListener("dragover", (evt) => {
+        evt.preventDefault();
+        el.vaultDropzone.classList.add("drag-over");
+      });
+
+      el.vaultDropzone.addEventListener("dragleave", () => {
+        el.vaultDropzone.classList.remove("drag-over");
+      });
+
+      el.vaultDropzone.addEventListener("drop", (evt) => {
+        evt.preventDefault();
+        el.vaultDropzone.classList.remove("drag-over");
+        const files = evt.dataTransfer && evt.dataTransfer.files;
+        if (!files || !files[0]) return;
+
+        state.droppedFile = files[0];
+        try {
+          const dt = new DataTransfer();
+          dt.items.add(files[0]);
+          el.docFile.files = dt.files;
+        } catch (_) {}
+        inspectSelectedFile(files[0]);
+      });
+
+      el.uploadForm.addEventListener("submit", async (evt) => {
+        evt.preventDefault();
+        hideBanner(el.statusBanner);
+        const fileToUpload =
+          (el.docFile.files && el.docFile.files[0]) || state.droppedFile;
+        if (!fileToUpload) {
+          showBanner(el.statusBanner, "Please select or drop a file to upload.", "error");
+          return;
+        }
+        const formData = new FormData();
+        formData.append("title", el.docTitle.value.trim());
+        formData.append("file", fileToUpload);
+
+        el.uploadSubmitBtn.disabled = true;
+        try {
+          const created = await apiFetch("/api/documents/upload", {
+            method: "POST",
+            body: formData,
+          });
+          el.uploadForm.reset();
+          clearDropzonePreview();
+          showBanner(el.statusBanner, `Uploaded "${created.title}" (${formatBytes(created.file_size)}).`, "success");
+          await loadDocuments();
+        } catch (err) {
+          showBanner(el.statusBanner, err.message, "error");
+        } finally {
+          el.uploadSubmitBtn.disabled = false;
+        }
+      });
+
+      for (const tab of document.querySelectorAll(".scope-tab")) {
+        tab.addEventListener("click", () => {
+          state.scopeFilter = tab.getAttribute("data-scope") || "all";
+          applyScopeVisibility();
+        });
+      }
+
+      for (const navBtn of document.querySelectorAll(".nav-item")) {
+        navBtn.addEventListener("click", () => {
+          const nav = navBtn.getAttribute("data-nav");
+          setActiveSidebarNav(nav);
+          closeMobileSidebar();
+
+          if (nav === "overview") {
+            state.scopeFilter = "all";
+            applyScopeVisibility();
+            el.overviewSection.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else if (nav === "upload") {
+            el.uploadSection.scrollIntoView({ behavior: "smooth", block: "start" });
+            el.docTitle.focus();
+          } else if (nav === "owned") {
+            state.scopeFilter = "owned";
+            applyScopeVisibility();
+            el.ownedSection.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else if (nav === "shared") {
+            state.scopeFilter = "shared";
+            applyScopeVisibility();
+            el.sharedSection.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else if (nav === "audit") {
+            openPrimaryAuditOrVerify();
+          }
+        });
+      }
+
+      el.sidebarToggleBtn.addEventListener("click", () => {
+        const opening = !el.vaultSidebar.classList.contains("open");
+        el.vaultSidebar.classList.toggle("open", opening);
+        el.sidebarBackdrop.classList.toggle("hidden", !opening);
+      });
+      el.sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+
+      el.docSearchInput.addEventListener("input", () => {
+        state.searchQuery = el.docSearchInput.value.trim().toLowerCase();
+        el.clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
+        renderFilteredLists();
+      });
+
+      el.clearSearchBtn.addEventListener("click", () => {
+        el.docSearchInput.value = "";
+        state.searchQuery = "";
+        el.clearSearchBtn.classList.add("hidden");
+        renderFilteredLists();
+        el.docSearchInput.focus();
+      });
+
+      el.verifyChainBtn.addEventListener("click", () => verifyAuditChain(false));
+      el.heroVerifyBtn.addEventListener("click", () => verifyAuditChain(false));
+      el.heroAuditBtn.addEventListener("click", openPrimaryAuditOrVerify);
+      el.drawerVerifyChainBtn.addEventListener("click", () => verifyAuditChain(true));
+
+      el.logoutBtn.addEventListener("click", performLogout);
+      el.sidebarLogoutBtn.addEventListener("click", performLogout);
+
+      el.closePreviewBtn.addEventListener("click", closePreviewModal);
+      el.previewModal.addEventListener("click", (evt) => {
+        if (evt.target === el.previewModal) closePreviewModal();
+      });
+
+      el.closeAuditBtn.addEventListener("click", closeAuditModal);
+      el.auditModal.addEventListener("click", (evt) => {
+        if (evt.target === el.auditModal) closeAuditModal();
+      });
+
+      document.addEventListener("keydown", (evt) => {
+        if (evt.key === "Escape") {
+          closePreviewModal();
+          closeAuditModal();
+          closeMobileSidebar();
+          return;
+        }
+        if (evt.key === "/" && state.user) {
+          const tag = evt.target && evt.target.tagName ? evt.target.tagName.toLowerCase() : "";
+          const isEditing = tag === "input" || tag === "textarea" || tag === "select" || (evt.target && evt.target.isContentEditable);
+          if (!isEditing) {
+            evt.preventDefault();
+            el.docSearchInput.focus();
+          }
+        }
+      });
+
+      async function bootstrap() {
+        initPasswordToggles();
+        try {
+          const user = await apiFetch("/api/auth/me");
+          setAuthenticatedUser(user);
+          await loadDocuments();
+        } catch (_) {
+          setAuthenticatedUser(null);
+        }
+      }
+
+      bootstrap();
+    })();
   </script>
 </body>
 </html>
