@@ -528,6 +528,11 @@ class TestDocumentsAndAccessControl(unittest.IsolatedAsyncioTestCase):
         }
         self.assertEqual(spa_paths, {"/", "/login", "/signup"})
 
+        bg_resp = await app.main.serve_vault_background()
+        self.assertEqual(bg_resp.media_type, "image/png")
+        self.assertTrue(app.main._VAULT_BG_PATH.is_file())
+        self.assertGreater(app.main._VAULT_BG_PATH.stat().st_size, 0)
+
         html = app.main._INDEX_HTML_PATH.read_text(encoding="utf-8")
         for marker in (
             'id="loginCard"',
@@ -535,10 +540,19 @@ class TestDocumentsAndAccessControl(unittest.IsolatedAsyncioTestCase):
             'id="signupConfirmPassword"',
             'id="goToSignupBtn"',
             'id="goToLoginBtn"',
+            'id="vaultDropzone"',
+            'id="fileFingerprintPreview"',
+            'id="docSearchInput"',
+            'class="pw-toggle-btn"',
+            "url('/static/vault-bg.png')",
+            "crypto.subtle.digest",
+            "Server-Enforced RBAC",
+            "SHA-256 Append-Only Audit",
             "Don't have an account?",
             "Already have an account?",
         ):
             self.assertIn(marker, html)
+        self.assertNotIn("innerHTML", html)
 
         api_paths = set(app.main.app.openapi()["paths"].keys())
         self.assertIn("/api/auth/login", api_paths)

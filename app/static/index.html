@@ -3,22 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VaultGuard — Secure Document Vault</title>
+  <title>VaultGuard — Zero-Trust Cryptographic Vault</title>
   <style>
     :root {
-      --bg: #070b14;
-      --bg-elevated: #0f172a;
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --surface-3: #273549;
-      --border: #2b394f;
-      --border-strong: #3b4d68;
+      --bg: #050913;
+      --bg-elevated: #0b1324;
+      --surface: #0f172a;
+      --surface-2: #172236;
+      --surface-3: #22314c;
+      --border: #24334a;
+      --border-strong: #3a4f70;
       --text: #f8fafc;
       --text-secondary: #cbd5e1;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-hover: #0ea5e9;
-      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-soft: rgba(56, 189, 248, 0.13);
+      --indigo: #818cf8;
+      --indigo-soft: rgba(129, 140, 248, 0.14);
       --success: #22c55e;
       --success-soft: rgba(34, 197, 94, 0.14);
       --warning: #f59e0b;
@@ -27,8 +29,8 @@
       --danger-soft: rgba(239, 68, 68, 0.14);
       --radius: 12px;
       --radius-sm: 8px;
-      --shadow-card: 0 10px 30px -10px rgba(2, 6, 23, 0.65), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
-      --shadow-modal: 0 24px 60px -12px rgba(2, 6, 23, 0.85);
+      --shadow-card: 0 16px 38px -16px rgba(2, 6, 23, 0.85), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+      --shadow-modal: 0 28px 70px -14px rgba(2, 6, 23, 0.92);
     }
 
     * { box-sizing: border-box; }
@@ -36,10 +38,14 @@
     body {
       margin: 0;
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(900px 420px at 15% -10%, rgba(14, 165, 233, 0.14), transparent 60%),
-        radial-gradient(760px 360px at 85% 0%, rgba(56, 189, 248, 0.08), transparent 60%),
-        linear-gradient(180deg, #070b14 0%, #0b1120 100%);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(180deg, rgba(7, 11, 20, 0.72), rgba(7, 11, 20, 0.86)),
+        url('/static/vault-bg.png');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
@@ -47,9 +53,9 @@
     }
 
     .container {
-      max-width: 1140px;
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 22px 18px 56px;
+      padding: 22px 18px 58px;
     }
 
     header {
@@ -70,27 +76,42 @@
     }
 
     .brand-mark {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 55%, #818cf8 100%);
       display: grid;
       place-items: center;
-      color: #06253a;
-      box-shadow: 0 8px 20px -6px rgba(56, 189, 248, 0.5);
+      color: #041e30;
+      box-shadow: 0 10px 24px -8px rgba(56, 189, 248, 0.55);
       flex-shrink: 0;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
+      font-size: 1.28rem;
+      font-weight: 750;
       letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-tag {
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #7dd3fc;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
     }
 
     .brand p {
-      margin: 1px 0 0;
-      font-size: 0.82rem;
+      margin: 2px 0 0;
+      font-size: 0.81rem;
       color: var(--muted);
     }
 
@@ -104,51 +125,59 @@
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 11px;
+      gap: 5px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.77rem;
+      font-size: 0.75rem;
       font-weight: 600;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text-secondary);
       letter-spacing: 0.01em;
+      white-space: nowrap;
     }
 
     .pill-view {
       color: #7dd3fc;
-      border-color: rgba(56, 189, 248, 0.4);
+      border-color: rgba(56, 189, 248, 0.44);
       background: var(--accent-soft);
     }
 
     .pill-download {
       color: #86efac;
-      border-color: rgba(34, 197, 94, 0.4);
+      border-color: rgba(34, 197, 94, 0.44);
       background: var(--success-soft);
     }
 
     .pill-role {
       color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.4);
+      border-color: rgba(245, 158, 11, 0.44);
       background: var(--warning-soft);
+    }
+
+    .pill-indigo {
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.44);
+      background: var(--indigo-soft);
     }
 
     .pill-action {
       text-transform: uppercase;
-      font-size: 0.7rem;
-      letter-spacing: 0.04em;
-      padding: 2px 8px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
     }
 
     .pill-danger {
       color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.4);
+      border-color: rgba(239, 68, 68, 0.44);
       background: var(--danger-soft);
     }
 
     .card {
-      background: rgba(17, 24, 39, 0.88);
-      backdrop-filter: blur(8px);
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 22px;
@@ -178,14 +207,47 @@
       color: var(--muted);
     }
 
-    /* Centered Single-Card Auth Views */
+    /* Centered Single-Card Cyber-Vault Auth Views */
     .auth-shell {
-      max-width: 440px;
-      margin: 34px auto 12px;
+      max-width: 465px;
+      margin: 28px auto 14px;
+    }
+
+    .posture-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .posture-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: #bae6fd;
+      background: rgba(11, 19, 36, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      box-shadow: 0 4px 14px -6px rgba(56, 189, 248, 0.35);
     }
 
     .auth-card {
       padding: 28px 26px 24px;
+      border-color: rgba(56, 189, 248, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, transparent);
     }
 
     .auth-card-head {
@@ -194,15 +256,43 @@
 
     .auth-card-head h2 {
       margin: 0 0 6px;
-      font-size: 1.35rem;
+      font-size: 1.38rem;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
 
     .auth-card-head p {
       margin: 0;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       color: var(--muted);
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap input {
+      padding-right: 44px;
+    }
+
+    .pw-toggle-btn {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pw-toggle-btn:hover {
+      color: var(--text);
+      background: rgba(148, 163, 184, 0.12);
     }
 
     .auth-submit {
@@ -229,7 +319,6 @@
       font-weight: 600;
       font-size: inherit;
       cursor: pointer;
-      text-decoration: none;
     }
 
     .link-btn:hover {
@@ -240,13 +329,13 @@
     /* Dashboard Summary Strip */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 12px;
       margin-bottom: 20px;
     }
 
     .stat-card {
-      background: rgba(17, 24, 39, 0.78);
+      background: rgba(15, 23, 42, 0.84);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 14px 16px;
@@ -260,9 +349,174 @@
     }
 
     .stat-value {
-      font-size: 1.45rem;
-      font-weight: 700;
+      font-size: 1.5rem;
+      font-weight: 750;
       letter-spacing: -0.02em;
+    }
+
+    /* Interactive Vault Dropzone */
+    .upload-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .upload-top-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .dropzone {
+      position: relative;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: rgba(11, 19, 36, 0.78);
+      padding: 22px 18px;
+      text-align: center;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.drag-over {
+      border-color: var(--accent);
+      background: rgba(14, 165, 233, 0.08);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .dropzone-icon {
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: inline-flex;
+    }
+
+    .dropzone-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dropzone-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .fingerprint-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 19, 36, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      font-size: 0.82rem;
+    }
+
+    .fingerprint-box.oversize {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .fingerprint-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fingerprint-hash {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      color: #7dd3fc;
+      word-break: break-all;
+    }
+
+    /* Search & Scope Filter Toolbar */
+    .filter-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+    }
+
+    .scope-tabs {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .scope-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+    }
+
+    .scope-tab:hover {
+      color: var(--text);
+    }
+
+    .scope-tab.active {
+      background: var(--surface-3);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(2, 6, 23, 0.45);
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      display: inline-flex;
+    }
+
+    .search-input-wrap input {
+      padding-left: 36px;
+      padding-right: 40px;
+    }
+
+    .shortcut-kbd {
+      position: absolute;
+      right: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 6px;
+      pointer-events: none;
     }
 
     .doc-grid {
@@ -272,7 +526,7 @@
     }
 
     .doc-card {
-      background: linear-gradient(180deg, rgba(30, 41, 59, 0.65) 0%, rgba(15, 23, 42, 0.72) 100%);
+      background: linear-gradient(180deg, rgba(23, 34, 54, 0.74) 0%, rgba(11, 19, 36, 0.84) 100%);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
@@ -284,6 +538,7 @@
 
     .doc-card:hover {
       border-color: var(--border-strong);
+      transform: translateY(-1px);
     }
 
     .doc-header {
@@ -306,6 +561,15 @@
       word-break: break-word;
     }
 
+    .share-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(11, 19, 36, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+    }
+
     label {
       display: block;
       font-size: 0.82rem;
@@ -317,7 +581,7 @@
     input[type="text"],
     input[type="email"],
     input[type="password"],
-    input[type="file"],
+    input[type="search"],
     select {
       width: 100%;
       padding: 10px 12px;
@@ -342,24 +606,17 @@
 
     .inline-form {
       display: grid;
-      grid-template-columns: 1fr 116px auto;
+      grid-template-columns: 1fr 122px auto;
       gap: 8px;
       align-items: center;
     }
 
-    .upload-form {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 12px;
-      align-items: end;
-    }
-
     @media (max-width: 740px) {
-      .upload-form, .inline-form, .doc-grid {
+      .upload-top-row, .inline-form, .doc-grid {
         grid-template-columns: 1fr;
       }
       .auth-shell {
-        margin-top: 16px;
+        margin-top: 14px;
       }
     }
 
@@ -399,15 +656,21 @@
     .btn-danger {
       background: var(--danger-soft);
       color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.4);
+      border-color: rgba(239, 68, 68, 0.42);
     }
     .btn-danger:hover:not(:disabled) {
-      background: rgba(239, 68, 68, 0.26);
+      background: rgba(239, 68, 68, 0.28);
     }
 
     .btn-sm {
       padding: 6px 10px;
       font-size: 0.78rem;
+    }
+
+    .btn-xs {
+      padding: 3px 7px;
+      font-size: 0.72rem;
+      border-radius: 6px;
     }
 
     .btn-row {
@@ -433,12 +696,12 @@
     }
     .banner.success {
       background: var(--success-soft);
-      border-color: rgba(34, 197, 94, 0.4);
+      border-color: rgba(34, 197, 94, 0.42);
       color: #bbf7d0;
     }
     .banner.error {
       background: var(--danger-soft);
-      border-color: rgba(239, 68, 68, 0.45);
+      border-color: rgba(239, 68, 68, 0.48);
       color: #fecaca;
     }
 
@@ -450,30 +713,51 @@
       gap: 8px;
     }
 
-    .share-item {
+    .chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .share-chip {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       padding: 7px 10px;
       border-radius: var(--radius-sm);
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid #263244;
-      font-size: 0.82rem;
+      background: rgba(9, 15, 29, 0.9);
+      border: 1px solid var(--border);
+      font-size: 0.81rem;
     }
 
     .share-left {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
       min-width: 0;
       word-break: break-all;
     }
 
+    .empty-state-box {
+      grid-column: 1 / -1;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(11, 19, 36, 0.48);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
     .empty-state {
       color: var(--muted);
-      font-size: 0.9rem;
-      margin: 4px 0;
+      font-size: 0.88rem;
+      margin: 0;
     }
 
     .hidden { display: none !important; }
@@ -482,8 +766,8 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.8);
-      backdrop-filter: blur(4px);
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -505,12 +789,12 @@
       overflow: hidden;
     }
 
-    /* Slide-over Drawer for Audit Trail Viewer */
+    /* Slide-over Drawer for Visual Hash-Chain Audit Viewer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(4px);
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(5px);
       display: none;
       justify-content: flex-end;
       z-index: 55;
@@ -519,7 +803,7 @@
     .drawer-backdrop.open { display: flex; }
 
     .drawer {
-      width: min(760px, 100%);
+      width: min(860px, 100%);
       height: 100%;
       background: var(--surface);
       border-left: 1px solid var(--border-strong);
@@ -536,7 +820,7 @@
       gap: 12px;
       padding: 16px 20px;
       border-bottom: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(11, 19, 36, 0.88);
     }
 
     .modal-head h3 {
@@ -550,6 +834,51 @@
       padding: 18px 20px;
       overflow: auto;
       flex: 1;
+    }
+
+    .audit-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 19, 36, 0.9);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .chain-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .chain-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chain-arrow {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .hash-chip {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(11, 19, 36, 0.95);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .hash-chip-entry {
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
     }
 
     .preview-text {
@@ -605,7 +934,7 @@
 
     .mono {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
     }
   </style>
 </head>
@@ -621,8 +950,8 @@
           </svg>
         </div>
         <div>
-          <h1>VaultGuard</h1>
-          <p>Server-enforced document vault &amp; tamper-evident audit trail</p>
+          <h1>VaultGuard <span class="brand-tag">Zero-Trust</span></h1>
+          <p>Server-Enforced RBAC • SHA-256 Append-Only Audit</p>
         </div>
       </div>
 
@@ -638,13 +967,19 @@
 
     <!-- Separate Centered Single-Card Auth Views (/login and /signup) -->
     <section id="authSection" class="auth-shell hidden">
+      <div class="posture-strip" aria-label="Security posture">
+        <span class="posture-badge">Server-Enforced Auth</span>
+        <span class="posture-badge">Immediate Revocation</span>
+        <span class="posture-badge">SHA-256 Audit Chain</span>
+      </div>
+
       <div id="authStatusBanner" class="banner" role="status" aria-live="polite"></div>
 
       <!-- Sign In View -->
       <div id="loginCard" class="card auth-card">
         <div class="auth-card-head">
           <h2>Sign In</h2>
-          <p>Access your encrypted-in-transit private documents and share permissions.</p>
+          <p>Authenticate with server-side sessions to unlock your cryptographic vault.</p>
         </div>
         <form id="loginForm">
           <div class="form-row">
@@ -653,7 +988,10 @@
           </div>
           <div class="form-row">
             <label for="loginPassword">Password</label>
-            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password" />
+            <div class="password-wrap">
+              <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password" />
+              <button type="button" class="pw-toggle-btn" data-toggle-target="loginPassword" aria-label="Show password"></button>
+            </div>
           </div>
           <button id="loginSubmitBtn" type="submit" class="btn-primary auth-submit">Sign In</button>
         </form>
@@ -667,7 +1005,7 @@
       <div id="signupCard" class="card auth-card hidden">
         <div class="auth-card-head">
           <h2>Create Account</h2>
-          <p>Register a new VaultGuard workspace account.</p>
+          <p>Provision a private VaultGuard workspace protected by bcrypt &amp; live RBAC.</p>
         </div>
         <form id="signupForm">
           <div class="form-row">
@@ -676,11 +1014,17 @@
           </div>
           <div class="form-row">
             <label for="signupPassword">Password (min 8 characters)</label>
-            <input id="signupPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters" />
+            <div class="password-wrap">
+              <input id="signupPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters" />
+              <button type="button" class="pw-toggle-btn" data-toggle-target="signupPassword" aria-label="Show password"></button>
+            </div>
           </div>
           <div class="form-row">
             <label for="signupConfirmPassword">Confirm Password</label>
-            <input id="signupConfirmPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Re-enter your password" />
+            <div class="password-wrap">
+              <input id="signupConfirmPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Re-enter your password" />
+              <button type="button" class="pw-toggle-btn" data-toggle-target="signupConfirmPassword" aria-label="Show password"></button>
+            </div>
           </div>
           <button id="signupSubmitBtn" type="submit" class="btn-primary auth-submit">Create Account</button>
         </form>
@@ -697,7 +1041,7 @@
 
       <section class="stats-grid" aria-label="Vault overview">
         <div class="stat-card">
-          <div class="stat-label">My Documents</div>
+          <div class="stat-label">Owned Documents</div>
           <div id="statOwnedCount" class="stat-value">0</div>
         </div>
         <div class="stat-card">
@@ -705,7 +1049,7 @@
           <div id="statSharedCount" class="stat-value">0</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Active Outgoing Shares</div>
+          <div class="stat-label">Active Shares</div>
           <div id="statOutgoingShares" class="stat-value">0</div>
         </div>
       </section>
@@ -715,21 +1059,56 @@
           <h2>Upload Document</h2>
           <span class="pill">Max 5 MiB • Private by default</span>
         </div>
-        <p class="section-subtitle">Uploaded bytes are stored in PostgreSQL <code>BYTEA</code> and never exposed on a public folder.</p>
-        <form id="uploadForm" class="upload-form">
-          <div>
-            <label for="docTitle">Document Title</label>
-            <input id="docTitle" type="text" required maxlength="255" placeholder="Q4 Security Review" />
+        <p class="section-subtitle">Files are stored privately in PostgreSQL <code>BYTEA</code> and fingerprinted client-side before upload.</p>
+        <form id="uploadForm" class="upload-stack">
+          <div class="upload-top-row">
+            <div>
+              <label for="docTitle">Document Title</label>
+              <input id="docTitle" type="text" required maxlength="255" placeholder="Q4 Security Review" />
+            </div>
+            <button id="uploadSubmitBtn" type="submit" class="btn-primary">Upload to Vault</button>
           </div>
-          <div>
-            <label for="docFile">Select File</label>
-            <input id="docFile" type="file" required />
+
+          <div id="vaultDropzone" class="dropzone">
+            <input id="docFile" type="file" required aria-label="Select or drop a file to upload" />
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <div class="dropzone-title">Drop a file here or click to browse</div>
+            <div class="dropzone-sub">Computes live SHA-256 fingerprint • Never exposed on a static URL</div>
           </div>
-          <button id="uploadSubmitBtn" type="submit" class="btn-primary">Upload</button>
+
+          <div id="fileFingerprintPreview" class="fingerprint-box hidden"></div>
         </form>
       </section>
 
-      <section class="card">
+      <!-- Scope Tabs & Search Filter Bar -->
+      <section class="card filter-toolbar" aria-label="Filter vault documents">
+        <div class="scope-tabs" role="tablist" aria-label="Document scope">
+          <button type="button" class="scope-tab active" data-scope="all" role="tab" aria-selected="true">All</button>
+          <button type="button" class="scope-tab" data-scope="owned" role="tab" aria-selected="false">Owned</button>
+          <button type="button" class="scope-tab" data-scope="shared" role="tab" aria-selected="false">Shared</button>
+        </div>
+
+        <div class="search-input-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input id="docSearchInput" type="search" placeholder="Search by title, filename, MIME type, or email..." aria-label="Search documents" />
+          <span class="shortcut-kbd" aria-hidden="true">/</span>
+        </div>
+
+        <button id="clearSearchBtn" type="button" class="btn-secondary btn-sm hidden">Clear</button>
+      </section>
+
+      <section id="ownedSection" class="card">
         <div class="section-head">
           <h2>My Documents</h2>
           <span id="ownedCountPill" class="pill">0 files</span>
@@ -737,7 +1116,7 @@
         <div id="ownedDocsList" class="doc-grid"></div>
       </section>
 
-      <section class="card">
+      <section id="sharedSection" class="card">
         <div class="section-head">
           <h2>Shared With Me</h2>
           <span id="sharedCountPill" class="pill">0 files</span>
@@ -771,10 +1150,22 @@
 
   <script>
     (function () {
+      const MAX_CLIENT_BYTES = 5 * 1024 * 1024;
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const SHARE_EXPLANATIONS = {
+        view: "VIEW: Recipient can preview inline only; backend rejects downloads with HTTP 403.",
+        download: "DOWNLOAD: Recipient can preview inline and download raw file bytes.",
+      };
+
       const state = {
         user: null,
         activeBlobUrl: null,
         authView: window.location.pathname === "/signup" ? "signup" : "login",
+        ownedDocs: [],
+        sharedDocs: [],
+        searchQuery: "",
+        scopeFilter: "all",
+        droppedFile: null,
       };
 
       const el = {
@@ -796,6 +1187,14 @@
         signupSubmitBtn: document.getElementById("signupSubmitBtn"),
         uploadForm: document.getElementById("uploadForm"),
         uploadSubmitBtn: document.getElementById("uploadSubmitBtn"),
+        docTitle: document.getElementById("docTitle"),
+        docFile: document.getElementById("docFile"),
+        vaultDropzone: document.getElementById("vaultDropzone"),
+        fileFingerprintPreview: document.getElementById("fileFingerprintPreview"),
+        docSearchInput: document.getElementById("docSearchInput"),
+        clearSearchBtn: document.getElementById("clearSearchBtn"),
+        ownedSection: document.getElementById("ownedSection"),
+        sharedSection: document.getElementById("sharedSection"),
         ownedDocsList: document.getElementById("ownedDocsList"),
         sharedDocsList: document.getElementById("sharedDocsList"),
         statOwnedCount: document.getElementById("statOwnedCount"),
@@ -814,6 +1213,59 @@
         auditModalBody: document.getElementById("auditModalBody"),
         closeAuditBtn: document.getElementById("closeAuditBtn"),
       };
+
+      function createSvgIcon(kind) {
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("width", kind === "empty" ? "32" : "14");
+        svg.setAttribute("height", kind === "empty" ? "32" : "14");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+
+        const add = (tag, attrs) => {
+          const node = document.createElementNS(SVG_NS, tag);
+          for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+          svg.appendChild(node);
+        };
+
+        if (kind === "eye") {
+          add("path", { d: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" });
+          add("circle", { cx: "12", cy: "12", r: "3" });
+        } else if (kind === "eye-off") {
+          add("path", { d: "M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" });
+          add("path", { d: "M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" });
+          add("line", { x1: "1", y1: "1", x2: "23", y2: "23" });
+        } else if (kind === "download") {
+          add("path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" });
+          add("polyline", { points: "7 10 12 15 17 10" });
+          add("line", { x1: "12", y1: "15", x2: "12", y2: "3" });
+        } else {
+          add("path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" });
+          add("polyline", { points: "14 2 14 8 20 8" });
+          add("line", { x1: "9", y1: "15", x2: "15", y2: "15" });
+        }
+        return svg;
+      }
+
+      function initPasswordToggles() {
+        const toggles = document.querySelectorAll(".pw-toggle-btn");
+        for (const btn of toggles) {
+          const targetId = btn.getAttribute("data-toggle-target");
+          const input = document.getElementById(targetId);
+          if (!input) continue;
+          btn.replaceChildren(createSvgIcon("eye"));
+          btn.addEventListener("click", () => {
+            const reveal = input.type === "password";
+            input.type = reveal ? "text" : "password";
+            btn.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+            btn.replaceChildren(createSvgIcon(reveal ? "eye-off" : "eye"));
+          });
+        }
+      }
 
       function showBanner(target, message, kind = "info") {
         target.textContent = message;
@@ -837,6 +1289,24 @@
         } catch (_) {
           return iso;
         }
+      }
+
+      function shortHash(hash) {
+        if (!hash || hash === "GENESIS") return "GENESIS";
+        return hash.length > 16 ? `${hash.slice(0, 10)}...${hash.slice(-6)}` : hash;
+      }
+
+      async function copyText(text, buttonEl) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          }
+          if (buttonEl) {
+            const prev = buttonEl.textContent;
+            buttonEl.textContent = "Copied";
+            setTimeout(() => { buttonEl.textContent = prev; }, 1200);
+          }
+        } catch (_) {}
       }
 
       function applyAuthView(view) {
@@ -885,6 +1355,89 @@
         return data;
       }
 
+      function clearDropzonePreview() {
+        state.droppedFile = null;
+        el.fileFingerprintPreview.className = "fingerprint-box hidden";
+        el.fileFingerprintPreview.replaceChildren();
+      }
+
+      async function computeSha256Hex(file) {
+        if (!window.crypto || !window.crypto.subtle) {
+          return null;
+        }
+        const buffer = await file.arrayBuffer();
+        const digest = await window.crypto.subtle.digest("SHA-256", buffer);
+        const bytes = new Uint8Array(digest);
+        return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      async function inspectSelectedFile(file) {
+        if (!file) {
+          clearDropzonePreview();
+          return;
+        }
+
+        if (!el.docTitle.value.trim()) {
+          el.docTitle.value = file.name.replace(/\.[^.]+$/, "") || file.name;
+        }
+
+        const isOversize = file.size > MAX_CLIENT_BYTES;
+        el.fileFingerprintPreview.className = `fingerprint-box${isOversize ? " oversize" : ""}`;
+        el.fileFingerprintPreview.replaceChildren();
+
+        const metaWrap = document.createElement("div");
+        metaWrap.className = "fingerprint-meta";
+
+        const nameStrong = document.createElement("strong");
+        nameStrong.textContent = file.name;
+        metaWrap.appendChild(nameStrong);
+
+        const sizePill = document.createElement("span");
+        sizePill.className = `pill ${isOversize ? "pill-danger" : "pill-indigo"}`;
+        sizePill.textContent = isOversize
+          ? `${formatBytes(file.size)} (exceeds 5 MiB limit)`
+          : formatBytes(file.size);
+        metaWrap.appendChild(sizePill);
+
+        const hashWrap = document.createElement("div");
+        hashWrap.className = "fingerprint-hash";
+        const hashLabel = document.createElement("span");
+        hashLabel.className = "mono";
+        hashLabel.textContent = "Computing SHA-256...";
+        hashWrap.appendChild(hashLabel);
+
+        el.fileFingerprintPreview.appendChild(metaWrap);
+        el.fileFingerprintPreview.appendChild(hashWrap);
+
+        try {
+          const hex = await computeSha256Hex(file);
+          if (!hex) {
+            hashLabel.textContent = "SHA-256 preview unavailable in this browser context";
+            return;
+          }
+          hashLabel.textContent = `SHA-256: ${hex}`;
+          hashLabel.title = hex;
+
+          const copyBtn = makeButton("Copy", "btn-secondary btn-xs", () => copyText(hex, copyBtn));
+          hashWrap.appendChild(copyBtn);
+        } catch (_) {
+          hashLabel.textContent = "Could not compute client SHA-256";
+        }
+      }
+
+      function applyScopeVisibility() {
+        const scope = state.scopeFilter;
+        el.ownedSection.classList.toggle("hidden", scope === "shared");
+        el.sharedSection.classList.toggle("hidden", scope === "owned");
+
+        const tabs = document.querySelectorAll(".scope-tab");
+        for (const tab of tabs) {
+          const isActive = tab.getAttribute("data-scope") === scope;
+          tab.classList.toggle("active", isActive);
+          tab.setAttribute("aria-selected", String(isActive));
+        }
+      }
+
       function setAuthenticatedUser(user, { routeMode = "auto" } = {}) {
         state.user = user;
         if (user) {
@@ -893,7 +1446,8 @@
           el.userHeaderActions.classList.remove("hidden");
           el.currentUserEmail.textContent = user.email;
           el.currentUserRole.textContent = `role: ${user.role}`;
-          document.title = "VaultGuard — Secure Document Vault";
+          document.title = "VaultGuard — Zero-Trust Cryptographic Vault";
+          applyScopeVisibility();
           if (window.location.pathname === "/login" || window.location.pathname === "/signup") {
             window.history.replaceState({ view: "vault" }, "", "/");
           }
@@ -901,6 +1455,13 @@
           el.vaultSection.classList.add("hidden");
           el.userHeaderActions.classList.add("hidden");
           el.authSection.classList.remove("hidden");
+          state.ownedDocs = [];
+          state.sharedDocs = [];
+          state.searchQuery = "";
+          state.scopeFilter = "all";
+          el.docSearchInput.value = "";
+          el.clearSearchBtn.classList.add("hidden");
+          clearDropzonePreview();
           el.ownedDocsList.replaceChildren();
           el.sharedDocsList.replaceChildren();
           hideBanner(el.statusBanner);
@@ -926,21 +1487,39 @@
       }
 
       function makePermissionPill(permission) {
+        const isDownload = permission === "download";
         const span = document.createElement("span");
-        span.className = `pill ${permission === "download" ? "pill-download" : "pill-view"}`;
-        span.textContent = permission;
+        span.className = `pill ${isDownload ? "pill-download" : "pill-view"}`;
+        span.appendChild(createSvgIcon(isDownload ? "download" : "eye"));
+        const text = document.createElement("span");
+        text.textContent = isDownload ? "DOWNLOAD" : "VIEW";
+        span.appendChild(text);
         return span;
       }
 
       function makeActionPill(action) {
+        const raw = String(action || "").toLowerCase();
+        const label = raw.startsWith("auth.") ? raw.slice(5).toUpperCase() : raw.toUpperCase();
         const span = document.createElement("span");
         let cls = "pill pill-action";
-        if (action === "upload" || action === "download") cls += " pill-download";
-        else if (action === "view" || action === "share") cls += " pill-view";
-        else if (action === "revoke" || action === "delete") cls += " pill-danger";
+        if (label === "UPLOAD" || label === "DOWNLOAD") cls += " pill-download";
+        else if (label === "VIEW" || label === "SHARE") cls += " pill-view";
+        else if (label === "REVOKE" || label === "DELETE" || label === "LOGIN_FAILED") cls += " pill-danger";
+        else if (label === "LOGIN" || label === "SIGNUP" || label === "LOGOUT") cls += " pill-indigo";
         span.className = cls;
-        span.textContent = action;
+        span.textContent = label;
         return span;
+      }
+
+      function makeEmptyState(message) {
+        const box = document.createElement("div");
+        box.className = "empty-state-box";
+        box.appendChild(createSvgIcon("empty"));
+        const p = document.createElement("p");
+        p.className = "empty-state";
+        p.textContent = message;
+        box.appendChild(p);
+        return box;
       }
 
       function updateDashboardStats(owned, sharedDocs) {
@@ -948,21 +1527,52 @@
         el.statOwnedCount.textContent = String(owned.length);
         el.statSharedCount.textContent = String(sharedDocs.length);
         el.statOutgoingShares.textContent = String(outgoingCount);
-        el.ownedCountPill.textContent = `${owned.length} ${owned.length === 1 ? "file" : "files"}`;
-        el.sharedCountPill.textContent = `${sharedDocs.length} ${sharedDocs.length === 1 ? "file" : "files"}`;
+      }
+
+      function filterOwnedDocs(docs, query) {
+        if (!query) return docs;
+        return docs.filter((doc) => {
+          const baseMatch =
+            doc.title.toLowerCase().includes(query) ||
+            doc.file_name.toLowerCase().includes(query) ||
+            doc.mime_type.toLowerCase().includes(query);
+          const shareMatch = (doc.shares || []).some((s) =>
+            s.grantee_email.toLowerCase().includes(query)
+          );
+          return baseMatch || shareMatch;
+        });
+      }
+
+      function filterSharedDocs(docs, query) {
+        if (!query) return docs;
+        return docs.filter(
+          (doc) =>
+            doc.title.toLowerCase().includes(query) ||
+            doc.file_name.toLowerCase().includes(query) ||
+            doc.mime_type.toLowerCase().includes(query) ||
+            doc.owner_email.toLowerCase().includes(query)
+        );
       }
 
       function renderOwnedDocuments(owned) {
+        const filtered = filterOwnedDocs(owned, state.searchQuery);
+        el.ownedCountPill.textContent = state.searchQuery
+          ? `${filtered.length} / ${owned.length} files`
+          : `${owned.length} ${owned.length === 1 ? "file" : "files"}`;
+
         el.ownedDocsList.replaceChildren();
-        if (!owned.length) {
-          const empty = document.createElement("p");
-          empty.className = "empty-state";
-          empty.textContent = "No uploaded documents yet. Upload a file above to get started.";
-          el.ownedDocsList.appendChild(empty);
+        if (!filtered.length) {
+          el.ownedDocsList.appendChild(
+            makeEmptyState(
+              state.searchQuery
+                ? `No owned documents match "${state.searchQuery}".`
+                : "No uploaded documents yet. Drop a file above to store it privately."
+            )
+          );
           return;
         }
 
-        for (const doc of owned) {
+        for (const doc of filtered) {
           const card = document.createElement("article");
           card.className = "doc-card";
 
@@ -983,7 +1593,7 @@
           header.appendChild(titleWrap);
 
           const shareCountBadge = document.createElement("span");
-          shareCountBadge.className = "pill";
+          shareCountBadge.className = `pill ${doc.shares.length ? "pill-indigo" : ""}`;
           shareCountBadge.textContent = doc.shares.length ? `${doc.shares.length} shared` : "Private";
           header.appendChild(shareCountBadge);
 
@@ -1017,10 +1627,10 @@
           emailInput.placeholder = "Share with colleague email";
 
           const permSelect = document.createElement("select");
-          for (const optVal of ["view", "download"]) {
+          for (const [val, label] of [["view", "VIEW"], ["download", "DOWNLOAD"]]) {
             const opt = document.createElement("option");
-            opt.value = optVal;
-            opt.textContent = optVal;
+            opt.value = val;
+            opt.textContent = label;
             permSelect.appendChild(opt);
           }
 
@@ -1032,6 +1642,14 @@
           shareForm.appendChild(emailInput);
           shareForm.appendChild(permSelect);
           shareForm.appendChild(shareBtn);
+
+          const hintDiv = document.createElement("div");
+          hintDiv.className = "share-hint";
+          hintDiv.textContent = SHARE_EXPLANATIONS[permSelect.value];
+          permSelect.addEventListener("change", () => {
+            hintDiv.textContent = SHARE_EXPLANATIONS[permSelect.value] || "";
+          });
+
           shareForm.addEventListener("submit", async (evt) => {
             evt.preventDefault();
             try {
@@ -1043,18 +1661,21 @@
                   permission: permSelect.value,
                 }),
               });
-              showBanner(el.statusBanner, `Shared "${doc.title}" with ${emailInput.value.trim()} (${permSelect.value}).`, "success");
+              showBanner(el.statusBanner, `Shared "${doc.title}" with ${emailInput.value.trim()} (${permSelect.value.toUpperCase()}).`, "success");
               await loadDocuments();
             } catch (err) {
               showBanner(el.statusBanner, err.message, "error");
             }
           });
           sharesBox.appendChild(shareForm);
+          sharesBox.appendChild(hintDiv);
 
           if (doc.shares.length) {
+            const chipList = document.createElement("div");
+            chipList.className = "chip-list";
             for (const share of doc.shares) {
               const row = document.createElement("div");
-              row.className = "share-item";
+              row.className = "share-chip";
 
               const left = document.createElement("div");
               left.className = "share-left";
@@ -1078,8 +1699,9 @@
 
               row.appendChild(left);
               row.appendChild(revokeBtn);
-              sharesBox.appendChild(row);
+              chipList.appendChild(row);
             }
+            sharesBox.appendChild(chipList);
           } else {
             const noShares = document.createElement("div");
             noShares.className = "doc-meta";
@@ -1093,16 +1715,24 @@
       }
 
       function renderSharedDocuments(sharedDocs) {
+        const filtered = filterSharedDocs(sharedDocs, state.searchQuery);
+        el.sharedCountPill.textContent = state.searchQuery
+          ? `${filtered.length} / ${sharedDocs.length} files`
+          : `${sharedDocs.length} ${sharedDocs.length === 1 ? "file" : "files"}`;
+
         el.sharedDocsList.replaceChildren();
-        if (!sharedDocs.length) {
-          const empty = document.createElement("p");
-          empty.className = "empty-state";
-          empty.textContent = "No documents have been shared with you.";
-          el.sharedDocsList.appendChild(empty);
+        if (!filtered.length) {
+          el.sharedDocsList.appendChild(
+            makeEmptyState(
+              state.searchQuery
+                ? `No shared documents match "${state.searchQuery}".`
+                : "No documents have been shared with you yet."
+            )
+          );
           return;
         }
 
-        for (const doc of sharedDocs) {
+        for (const doc of filtered) {
           const card = document.createElement("article");
           card.className = "doc-card";
 
@@ -1135,7 +1765,7 @@
               makeButton("Download", "btn-primary btn-sm", () => downloadDocument(doc))
             );
           } else {
-            const disabledDownload = makeButton("Download (View-Only)", "btn-secondary btn-sm", () => {}, true);
+            const disabledDownload = makeButton("Download Locked", "btn-secondary btn-sm", () => {}, true);
             disabledDownload.title = "View-only share: download is disabled in UI and enforced as 403 on the server.";
             actions.appendChild(disabledDownload);
           }
@@ -1145,14 +1775,19 @@
         }
       }
 
+      function renderFilteredLists() {
+        applyScopeVisibility();
+        renderOwnedDocuments(state.ownedDocs);
+        renderSharedDocuments(state.sharedDocs);
+      }
+
       async function loadDocuments() {
         try {
           const data = await apiFetch("/api/documents");
-          const owned = data.owned || [];
-          const shared = data.shared_with_me || [];
-          updateDashboardStats(owned, shared);
-          renderOwnedDocuments(owned);
-          renderSharedDocuments(shared);
+          state.ownedDocs = data.owned || [];
+          state.sharedDocs = data.shared_with_me || [];
+          updateDashboardStats(state.ownedDocs, state.sharedDocs);
+          renderFilteredLists();
         } catch (err) {
           if (err.status === 401) {
             setAuthenticatedUser(null, { routeMode: "login" });
@@ -1177,7 +1812,7 @@
         el.previewModalTitle.textContent = `Preview: ${doc.title} (${doc.file_name})`;
         const loading = document.createElement("p");
         loading.className = "empty-state";
-        loading.textContent = "Loading content securely from database...";
+        loading.textContent = "Loading content securely from PostgreSQL...";
         el.previewModalBody.appendChild(loading);
         el.previewModal.classList.add("open");
 
@@ -1278,7 +1913,7 @@
         el.auditModalTitle.textContent = `Audit Trail: ${doc.title}`;
         const loading = document.createElement("p");
         loading.className = "empty-state";
-        loading.textContent = "Loading chronological audit trail...";
+        loading.textContent = "Loading chronological SHA-256 audit chain...";
         el.auditModalBody.appendChild(loading);
         el.auditModal.classList.add("open");
 
@@ -1287,18 +1922,28 @@
           el.auditModalBody.replaceChildren();
 
           if (!entries.length) {
-            const empty = document.createElement("p");
-            empty.className = "empty-state";
-            empty.textContent = "No audit entries found for this document.";
-            el.auditModalBody.appendChild(empty);
+            el.auditModalBody.appendChild(
+              makeEmptyState("No audit entries found for this document.")
+            );
             return;
           }
+
+          const summaryBar = document.createElement("div");
+          summaryBar.className = "audit-summary-bar";
+          const countSpan = document.createElement("span");
+          countSpan.textContent = `${entries.length} chronological audit ${entries.length === 1 ? "event" : "events"}`;
+          const chainBadge = document.createElement("span");
+          chainBadge.className = "pill pill-indigo";
+          chainBadge.textContent = "SHA-256 Hash-Chained";
+          summaryBar.appendChild(countSpan);
+          summaryBar.appendChild(chainBadge);
+          el.auditModalBody.appendChild(summaryBar);
 
           const table = document.createElement("table");
           table.className = "audit-table";
           const thead = document.createElement("thead");
           const headRow = document.createElement("tr");
-          for (const col of ["#", "Time", "Action", "Actor", "Details", "Entry Hash"]) {
+          for (const col of ["#", "Time", "Action", "Actor", "Details", "Hash Chain (prev_hash -> entry_hash)"]) {
             const th = document.createElement("th");
             th.textContent = col;
             headRow.appendChild(th);
@@ -1331,11 +1976,45 @@
             tdDetails.textContent = JSON.stringify(entry.details || {});
             tr.appendChild(tdDetails);
 
-            const tdHash = document.createElement("td");
-            tdHash.className = "mono";
-            tdHash.title = entry.entry_hash;
-            tdHash.textContent = entry.entry_hash.slice(0, 16) + "...";
-            tr.appendChild(tdHash);
+            const tdChain = document.createElement("td");
+            const chainCell = document.createElement("div");
+            chainCell.className = "chain-cell";
+
+            const chainRow = document.createElement("div");
+            chainRow.className = "chain-row mono";
+
+            const prevSpan = document.createElement("span");
+            prevSpan.className = "hash-chip";
+            prevSpan.title = `prev_hash: ${entry.prev_hash}`;
+            prevSpan.textContent = shortHash(entry.prev_hash);
+
+            const copyPrevBtn = makeButton("Copy prev", "btn-secondary btn-xs", () =>
+              copyText(entry.prev_hash, copyPrevBtn)
+            );
+            copyPrevBtn.title = "Copy full prev_hash";
+
+            const arrow = document.createElement("span");
+            arrow.className = "chain-arrow";
+            arrow.textContent = "->";
+
+            const entrySpan = document.createElement("span");
+            entrySpan.className = "hash-chip hash-chip-entry";
+            entrySpan.title = `entry_hash: ${entry.entry_hash}`;
+            entrySpan.textContent = shortHash(entry.entry_hash);
+
+            const copyEntryBtn = makeButton("Copy entry", "btn-secondary btn-xs", () =>
+              copyText(entry.entry_hash, copyEntryBtn)
+            );
+            copyEntryBtn.title = "Copy full entry_hash";
+
+            chainRow.appendChild(prevSpan);
+            chainRow.appendChild(copyPrevBtn);
+            chainRow.appendChild(arrow);
+            chainRow.appendChild(entrySpan);
+            chainRow.appendChild(copyEntryBtn);
+            chainCell.appendChild(chainRow);
+            tdChain.appendChild(chainCell);
+            tr.appendChild(tdChain);
 
             tbody.appendChild(tr);
           }
@@ -1418,18 +2097,48 @@
         }
       });
 
+      el.docFile.addEventListener("change", () => {
+        state.droppedFile = null;
+        const selected = el.docFile.files && el.docFile.files[0];
+        inspectSelectedFile(selected);
+      });
+
+      el.vaultDropzone.addEventListener("dragover", (evt) => {
+        evt.preventDefault();
+        el.vaultDropzone.classList.add("drag-over");
+      });
+
+      el.vaultDropzone.addEventListener("dragleave", () => {
+        el.vaultDropzone.classList.remove("drag-over");
+      });
+
+      el.vaultDropzone.addEventListener("drop", (evt) => {
+        evt.preventDefault();
+        el.vaultDropzone.classList.remove("drag-over");
+        const files = evt.dataTransfer && evt.dataTransfer.files;
+        if (!files || !files[0]) return;
+
+        state.droppedFile = files[0];
+        try {
+          const dt = new DataTransfer();
+          dt.items.add(files[0]);
+          el.docFile.files = dt.files;
+        } catch (_) {}
+        inspectSelectedFile(files[0]);
+      });
+
       el.uploadForm.addEventListener("submit", async (evt) => {
         evt.preventDefault();
         hideBanner(el.statusBanner);
-        const fileInput = document.getElementById("docFile");
-        const titleInput = document.getElementById("docTitle");
-        if (!fileInput.files || !fileInput.files[0]) {
-          showBanner(el.statusBanner, "Please select a file to upload.", "error");
+        const fileToUpload =
+          (el.docFile.files && el.docFile.files[0]) || state.droppedFile;
+        if (!fileToUpload) {
+          showBanner(el.statusBanner, "Please select or drop a file to upload.", "error");
           return;
         }
         const formData = new FormData();
-        formData.append("title", titleInput.value.trim());
-        formData.append("file", fileInput.files[0]);
+        formData.append("title", el.docTitle.value.trim());
+        formData.append("file", fileToUpload);
 
         el.uploadSubmitBtn.disabled = true;
         try {
@@ -1438,6 +2147,7 @@
             body: formData,
           });
           el.uploadForm.reset();
+          clearDropzonePreview();
           showBanner(el.statusBanner, `Uploaded "${created.title}" (${formatBytes(created.file_size)}).`, "success");
           await loadDocuments();
         } catch (err) {
@@ -1447,19 +2157,40 @@
         }
       });
 
+      for (const tab of document.querySelectorAll(".scope-tab")) {
+        tab.addEventListener("click", () => {
+          state.scopeFilter = tab.getAttribute("data-scope") || "all";
+          applyScopeVisibility();
+        });
+      }
+
+      el.docSearchInput.addEventListener("input", () => {
+        state.searchQuery = el.docSearchInput.value.trim().toLowerCase();
+        el.clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
+        renderFilteredLists();
+      });
+
+      el.clearSearchBtn.addEventListener("click", () => {
+        el.docSearchInput.value = "";
+        state.searchQuery = "";
+        el.clearSearchBtn.classList.add("hidden");
+        renderFilteredLists();
+        el.docSearchInput.focus();
+      });
+
       el.verifyChainBtn.addEventListener("click", async () => {
         try {
           const res = await apiFetch("/api/audit/verify");
           if (res.valid) {
             showBanner(
               el.auditVerifyBanner,
-              `Audit chain verified: VALID (${res.total_entries} entries verified from GENESIS).`,
+              `SHA-256 Chain Verified: GENESIS -> HEAD intact (${res.total_entries} entries verified).`,
               "success"
             );
           } else {
             showBanner(
               el.auditVerifyBanner,
-              `Audit chain TAMPER DETECTED at entry #${res.broken_entry_id} (${res.total_entries} total entries).`,
+              `Audit Chain TAMPER DETECTED at entry #${res.broken_entry_id} (${res.total_entries} total entries).`,
               "error"
             );
           }
@@ -1490,10 +2221,20 @@
         if (evt.key === "Escape") {
           closePreviewModal();
           closeAuditModal();
+          return;
+        }
+        if (evt.key === "/" && state.user) {
+          const tag = evt.target && evt.target.tagName ? evt.target.tagName.toLowerCase() : "";
+          const isEditing = tag === "input" || tag === "textarea" || tag === "select" || (evt.target && evt.target.isContentEditable);
+          if (!isEditing) {
+            evt.preventDefault();
+            el.docSearchInput.focus();
+          }
         }
       });
 
       async function bootstrap() {
+        initPasswordToggles();
         try {
           const user = await apiFetch("/api/auth/me");
           setAuthenticatedUser(user);

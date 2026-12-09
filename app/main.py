@@ -51,7 +51,9 @@ async def add_security_headers(request: Request, call_next) -> Response:
     return response
 
 
-_INDEX_HTML_PATH = Path(__file__).resolve().parent / "static" / "index.html"
+_STATIC_DIR = Path(__file__).resolve().parent / "static"
+_INDEX_HTML_PATH = _STATIC_DIR / "index.html"
+_VAULT_BG_PATH = _STATIC_DIR / "vault-bg.png"
 
 
 @app.get("/", include_in_schema=False)
@@ -60,6 +62,12 @@ _INDEX_HTML_PATH = Path(__file__).resolve().parent / "static" / "index.html"
 async def serve_index() -> FileResponse:
     """Serve the VaultGuard web interface (uploaded files are never stored in static/)."""
     return FileResponse(_INDEX_HTML_PATH, media_type="text/html")
+
+
+@app.get("/static/vault-bg.png", include_in_schema=False)
+async def serve_vault_background() -> FileResponse:
+    """Serve the static UI background artwork (user uploads are never stored here)."""
+    return FileResponse(_VAULT_BG_PATH, media_type="image/png")
 
 
 @app.get("/health")
