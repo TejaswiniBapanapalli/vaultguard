@@ -59,3 +59,9 @@
 - **What the AI produced:** Updated app/static/index.html and supporting files, then aligned the dropzone id (vaultDropzone) with existing test assertions.
 - **What was wrong with it:** The initial dropzone id did not match the existing test marker, causing a test failure until updated.
 - **What I did instead:** Updated the dropzone id, verified all unit tests pass, logged this entry, and pushed to the private GitHub repository.
+
+## Entry 8 - 2026-12-09 | Commit: <SHA8>
+- **What I asked:** Refined the VaultGuard UI layout and verified document sharing, view-only vs download access, revocation, and the SHA-256 audit trail while keeping backend security and tests intact.
+- **What the AI produced:** Updated app/static/index.html and verified all 9 unit tests plus browser sharing and audit workflows.
+- **What was wrong with it:** Needed browser verification and a new PROMPTS.md log entry tied to the latest commit before pushing.
+- **What I did instead:** Ran unit tests, verified the UI and sharing flow in the browser, logged Entry 8, and pushed to the private GitHub repository.
